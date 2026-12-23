@@ -26,17 +26,35 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   late int _tab = widget.initialTab;
 
+  late final AppLifecycleListener _lifecycle;
+  bool _showingUpdate = false;
+
   @override
   void initState() {
     super.initState();
+    // onShow hanya terpanggil setelah aplikasi benar-benar ditinggalkan,
+    // bukan saat panel notifikasi ditarik.
+    _lifecycle = AppLifecycleListener(onShow: _checkForUpdate);
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdate());
   }
 
-  /// Pop up muncul sekali setiap aplikasi dibuka jika ada versi baru.
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Pop up muncul setiap aplikasi dibuka selama ada versi baru, juga setelah
+  /// pengguna memilih "Nanti saja".
   Future<void> _checkForUpdate() async {
     await widget.updates.check();
     final update = widget.updates.available;
-    if (update != null && mounted) await showUpdateSheet(context, update);
+    // Jangan menumpuk pop up atau menyela halaman dan dialog yang sedang terbuka.
+    if (update == null || _showingUpdate || !mounted) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _showingUpdate = true;
+    await showUpdateSheet(context, update);
+    _showingUpdate = false;
   }
 
   void _select(int tab) {

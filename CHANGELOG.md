@@ -2,6 +2,11 @@
 
 Bagian paling atas menjadi versi aplikasi dan isi pop up pembaruan.
 
+## 1.1
+- Logo aplikasi baru
+- Pop up pembaruan punya tombol Nanti saja di samping Update
+- Pop up pembaruan muncul setiap aplikasi dibuka sampai diperbarui
+
 ## 1.0
 - Daftar script MonetLoader, CLEO, dan AML
 - Akun developer dan admin

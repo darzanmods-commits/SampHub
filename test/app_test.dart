@@ -189,9 +189,37 @@ void main() {
     );
     expect(find.text('Pembaruan tersedia'), findsOneWidget);
     expect(find.text('Perbaikan pencarian'), findsOneWidget);
-    await tester.tap(find.text('Nanti'));
+    await tester.tap(find.text('Nanti saja'));
     await tester.pumpAndSettle();
     expect(find.text('Pembaruan tersedia'), findsNothing);
+  });
+
+  testWidgets('pop up muncul lagi saat aplikasi dibuka kembali', (tester) async {
+    await pumpApp(tester, updates: fakeUpdates(version: '1.1'));
+    await tester.tap(find.text('Nanti saja'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pembaruan tersedia'), findsNothing);
+
+    Future<void> leaveAndReturn() async {
+      for (final state in const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    await leaveAndReturn();
+    expect(find.text('Pembaruan tersedia'), findsOneWidget);
+
+    // Kembali lagi tanpa menutupnya tidak menumpuk pop up.
+    await leaveAndReturn();
+    expect(find.text('Pembaruan tersedia'), findsOneWidget);
   });
 
   testWidgets('versi yang sama tidak memunculkan pop up', (tester) async {
