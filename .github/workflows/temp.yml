@@ -11,20 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Uji API akun
-        run: |
-          URL=https://vctpvfmnpsghowqduyxx.supabase.co
-          KEY=sb_publishable_rtcBbm5H-9zdLkebS5fbIg_e6sbSVBF
-          P=Cag9GwRuQoOTKDbum5m4
-          login() { curl -s -X POST "$URL/auth/v1/token?grant_type=password" -H "apikey: $KEY" -H 'Content-Type: application/json' -d "{\"email\":\"$1@admin.samphub.app\",\"password\":\"$2\"}" | jq -r '.access_token // empty'; }
-          rpc() { curl -s -X POST "$URL/rest/v1/rpc/$1" -H "apikey: $KEY" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d "$2"; }
-          T=$(login citest $P)
-          echo "::notice::my_account $(rpc my_account '{}')"
-          echo "::notice::list_admins oleh admin $(rpc list_admins '{}' | jq -r .message)"
-          echo "::notice::ganti akun $(rpc change_my_account "{\"p_current\":\"$P\",\"p_username\":\"CiTest.Baru\",\"p_password\":\"${P}x\"}")"
-          echo "::notice::sesi lama $(rpc my_account '{}')"
-          T=$(login citest.baru ${P}x)
-          echo "::notice::login baru $([ -n "$T" ] && echo ok || echo gagal) $(rpc my_account '{}')"
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.50.4

@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../data/account.dart';
 import '../data/repository.dart';
 import '../data/script.dart';
 import '../data/store.dart';
