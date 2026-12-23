@@ -336,16 +336,16 @@ class GlassSegments<T> extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 7),
                           child: Center(
                             child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              labelOf(value),
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: value == selected ? AppColors.text : AppColors.muted,
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                labelOf(value),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: value == selected ? AppColors.text : AppColors.muted,
+                                ),
                               ),
                             ),
-                          ),
                           ),
                         ),
                       ),
