@@ -10,3 +10,6 @@ signing/
 *.keystore
 *.p12
 android/key.properties
+notes.json
+notes.md
+update.json

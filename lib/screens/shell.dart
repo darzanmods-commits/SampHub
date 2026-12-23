@@ -1,18 +1,22 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../data/store.dart';
+import '../data/updates.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/glass.dart';
+import 'about_page.dart';
 import 'dashboard_page.dart';
 import 'home_page.dart';
 import 'login_page.dart';
+import 'update_sheet.dart';
 
 /// Kerangka utama dengan tab bar kaca mengambang.
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.store, this.initialTab = 0});
+  const Shell({super.key, required this.store, required this.updates, this.initialTab = 0});
 
   final HubStore store;
+  final Updates updates;
   final int initialTab;
 
   @override
@@ -21,6 +25,19 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   late int _tab = widget.initialTab;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdate());
+  }
+
+  /// Pop up muncul sekali setiap aplikasi dibuka jika ada versi baru.
+  Future<void> _checkForUpdate() async {
+    await widget.updates.check();
+    final update = widget.updates.available;
+    if (update != null && mounted) await showUpdateSheet(context, update);
+  }
 
   void _select(int tab) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -45,6 +62,7 @@ class _ShellState extends State<Shell> {
                   widget.store.account == null
                       ? LoginPage(store: widget.store)
                       : DashboardPage(store: widget.store),
+                  AboutPage(updates: widget.updates),
                 ],
               ),
             ),

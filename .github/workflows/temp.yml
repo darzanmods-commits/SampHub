@@ -1,0 +1,33 @@
+# Sementara: lockfile, format, analisis, tes, dan tangkapan layar.
+name: Temp
+on:
+  push:
+    branches: ['arena/**']
+    paths: ['.github/workflows/temp.yml']
+permissions:
+  contents: write
+jobs:
+  temp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+      - name: Format, analisis, tes
+        run: |
+          set -o pipefail
+          fail() { echo "::error::$(grep -E -B5 -A20 'EXCEPTION|error|Error:|info •|warning •' "$1" | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | head -c 3800)"; exit 1; }
+          flutter pub get
+          dart format --line-length 110 lib test tool
+          flutter analyze > /tmp/a.txt 2>&1 || fail /tmp/a.txt
+          flutter test > /tmp/t.txt 2>&1 || fail /tmp/t.txt
+          flutter test tool/screenshots_test.dart --update-goldens > /tmp/s.txt 2>&1 || fail /tmp/s.txt
+      - name: Simpan
+        run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add pubspec.lock lib test tool/*.dart docs/screenshots
+          git diff --cached --quiet || { git commit -m "Format, lockfile, dan tangkapan layar" && git push; }
