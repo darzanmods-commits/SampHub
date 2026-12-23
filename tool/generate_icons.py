@@ -1,21 +1,39 @@
 """Membuat semua ukuran logo dari branding/logo_source.png. Jalankan: python3 tool/generate_icons.py (butuh Pillow)."""
+import math
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "android/app/src/main/res"
-# Batas lencana di dalam gambar sumber (tanpa bingkai hitam).
-BOX = (60, 65, 1194, 1187)
-RADIUS = 260
-NAVY = "#05070D"
+BACKGROUND = "#000000"  # sama dengan latar gambar sumber, jadi tepinya tidak terlihat
+SOURCE = Image.open(ROOT / "branding/logo_source.png").convert("RGB")
+
+# Kotak isi gambar (piksel yang bukan latar hitam) dan titik tengahnya.
+MASK = SOURCE.convert("L").point(lambda v: 255 if v > 40 else 0)
+LEFT, TOP, RIGHT, BOTTOM = MASK.getbbox()
+CENTER = ((LEFT + RIGHT) / 2, (TOP + BOTTOM) / 2)
+# Jarak isi terjauh dari tengah, dipakai agar ikon bulat tidak memotong logo.
+REACH = max(
+    math.dist(CENTER, (x, y))
+    for y in range(TOP, BOTTOM, 2)
+    for x in range(LEFT, RIGHT, 2)
+    if MASK.getpixel((x, y))
+)
+
+
+def square(side):
+    """Potongan persegi berukuran [side] piksel sumber, berpusat pada isi."""
+    out = Image.new("RGB", (side, side), BACKGROUND)
+    out.paste(SOURCE, (round(side / 2 - CENTER[0]), round(side / 2 - CENTER[1])))
+    return out.convert("RGBA")
 
 
 def badge():
-    img = Image.open(ROOT / "branding/logo_source.png").convert("RGBA").crop(BOX)
-    side = max(img.size)
-    img = img.resize((side, side), Image.LANCZOS)
+    """Logo dengan sudut membulat dan sedikit ruang di sekeliling isi."""
+    img = square(round(max(RIGHT - LEFT, BOTTOM - TOP) * 1.08))
+    side = img.width
     mask = Image.new("L", (side * 4, side * 4), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((8, 8, side * 4 - 9, side * 4 - 9), RADIUS * 4, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, side * 4 - 1, side * 4 - 1), side * 4 * 0.22, fill=255)
     img.putalpha(mask.resize((side, side), Image.LANCZOS))
     return img
 
@@ -33,13 +51,14 @@ def save(img, path):
 
 
 logo = badge()
+# Kanvas adaptive icon 108dp; isi dibatasi radius 35dp (masker bulat beradius 36dp).
+adaptive = square(round(REACH * 108 / 35))
 save(logo.resize((512, 512), Image.LANCZOS), ROOT / "assets/images/logo.png")
 
 for name, scale in {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}.items():
     px = lambda dp: round(dp * scale)
     save(centered(logo, px(48), px(46)), RES / f"mipmap-{name}/ic_launcher.png")
-    # Adaptive icon: kanvas 108dp, lencana 64dp agar tidak terpotong masker.
-    save(centered(logo, px(108), px(64)), RES / f"mipmap-{name}/ic_launcher_foreground.png")
+    save(adaptive.resize((px(108), px(108)), Image.LANCZOS), RES / f"mipmap-{name}/ic_launcher_foreground.png")
     save(logo.resize((px(128), px(128)), Image.LANCZOS), RES / f"drawable-{name}/splash_logo.png")
 
 (RES / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
@@ -52,7 +71,7 @@ for name, scale in {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 
 (RES / "values").mkdir(exist_ok=True)
 (RES / "values/colors.xml").write_text(f"""<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_background">{NAVY}</color>
+    <color name="brand_background">{BACKGROUND}</color>
 </resources>
 """)
 launch = """<?xml version="1.0" encoding="utf-8"?>

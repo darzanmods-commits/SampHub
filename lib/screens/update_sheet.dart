@@ -43,14 +43,22 @@ Future<void> showUpdateSheet(BuildContext context, UpdateInfo update) {
             ),
           ),
         const SizedBox(height: 18),
-        GlassButton(
-          label: 'Update',
-          icon: CupertinoIcons.arrow_down_to_line,
-          primary: true,
-          onTap: () => openLink(context, update.url),
+        Row(
+          children: [
+            Expanded(
+              child: GlassButton(label: 'Nanti saja', onTap: () => Navigator.pop(context)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: GlassButton(
+                label: 'Update',
+                icon: CupertinoIcons.arrow_down_to_line,
+                primary: true,
+                onTap: () => openLink(context, update.url),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
-        GlassButton(label: 'Nanti', onTap: () => Navigator.pop(context)),
       ],
     ),
   );

@@ -188,15 +188,22 @@ class GlassButton extends StatelessWidget {
           child: Center(
             child: busy
                 ? const CupertinoActivityIndicator()
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (icon != null) ...[
-                        Icon(icon, size: 20, color: AppColors.text),
-                        const SizedBox(width: 8),
-                      ],
-                      Text(label, style: strongStyle),
-                    ],
+                : Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    // Mengecil jika tombol sempit atau teks sistem diperbesar.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (icon != null) ...[
+                            Icon(icon, size: 20, color: AppColors.text),
+                            const SizedBox(width: 8),
+                          ],
+                          Text(label, style: strongStyle),
+                        ],
+                      ),
+                    ),
                   ),
           ),
         ),

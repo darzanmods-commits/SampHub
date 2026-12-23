@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 /// Diisi workflow build lewat --dart-define.
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.1');
 
 const _releases = 'https://github.com/darzanmods-commits/SampHub/releases';
 
