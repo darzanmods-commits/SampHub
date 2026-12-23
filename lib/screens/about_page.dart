@@ -161,7 +161,7 @@ class _VersionCard extends StatelessWidget {
                 label: update == null ? 'Cek pembaruan' : 'Lihat pembaruan',
                 primary: update != null,
                 busy: updates.status == UpdateStatus.checking,
-                onTap: update == null ? updates.check : () => showUpdateSheet(context, update),
+                onTap: update == null ? updates.check : () => showUpdateSheet(context, updates),
               ),
             ],
           ),

@@ -1,4 +1,5 @@
 import 'package:samphub/data/account.dart';
+import 'package:samphub/data/device.dart';
 import 'package:samphub/data/repository.dart';
 import 'package:samphub/data/script.dart';
 
@@ -60,6 +61,14 @@ class FakeRepository implements HubRepository {
       ...scripts.where((s) => s.id != id),
     ];
   }
+
+  final removed = <String>[];
+
+  @override
+  Future<String> uploadFile(PickedFile file) async => '${uploadPrefix}1/${safeFileName(file.name)}?download=';
+
+  @override
+  Future<void> removeFile(String url) async => removed.add(url);
 
   @override
   Future<void> deleteScript(String id) async => scripts = scripts.where((s) => s.id != id).toList();

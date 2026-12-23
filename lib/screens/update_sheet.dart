@@ -4,10 +4,10 @@ import '../data/updates.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/glass.dart';
-import '../widgets/links.dart';
 
 /// Pop up versi baru beserta daftar perubahannya.
-Future<void> showUpdateSheet(BuildContext context, UpdateInfo update) {
+Future<void> showUpdateSheet(BuildContext context, Updates updates) {
+  final update = updates.available!;
   return showGlassSheet<void>(
     context,
     builder: (context) => Column(
@@ -43,23 +43,65 @@ Future<void> showUpdateSheet(BuildContext context, UpdateInfo update) {
             ),
           ),
         const SizedBox(height: 18),
-        Row(
-          children: [
-            Expanded(
-              child: GlassButton(label: 'Nanti saja', onTap: () => Navigator.pop(context)),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: GlassButton(
-                label: 'Update',
-                icon: CupertinoIcons.arrow_down_to_line,
-                primary: true,
-                onTap: () => openLink(context, update.url),
-              ),
-            ),
-          ],
+        ListenableBuilder(
+          listenable: updates,
+          builder: (context, _) {
+            final progress = updates.progress;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (progress != null) ...[
+                  _ProgressBar(progress),
+                  const SizedBox(height: 12),
+                ] else if (updates.problem != null) ...[
+                  Text(updates.problem!, style: mutedStyle, textAlign: TextAlign.center),
+                  const SizedBox(height: 12),
+                ],
+                GlassButton(
+                  label: updates.downloaded ? 'Pasang' : 'Update',
+                  icon: CupertinoIcons.arrow_down_to_line,
+                  primary: true,
+                  busy: progress != null,
+                  onTap: updates.downloadAndInstall,
+                ),
+                const SizedBox(height: 10),
+                GlassButton(label: 'Nanti', onTap: () => Navigator.pop(context)),
+              ],
+            );
+          },
         ),
       ],
     ),
   );
+}
+
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar(this.value);
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: SizedBox(
+            height: 6,
+            child: ColoredBox(
+              color: const Color(0x33FFFFFF),
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: value,
+                child: const ColoredBox(color: AppColors.accent),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text('Mengunduh ${(value * 100).round()}%', style: captionStyle, textAlign: TextAlign.center),
+      ],
+    );
+  }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'account.dart';
+import 'device.dart';
 import 'repository.dart';
 import 'script.dart';
 
@@ -62,14 +63,40 @@ class HubStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> save(ScriptDraft draft, {String? id}) async {
-    await repository.saveScript(draft, id: id);
+  /// [file] diunggah dulu dan tautannya menggantikan tautan di [draft].
+  Future<void> save(ScriptDraft draft, {String? id, PickedFile? file}) async {
+    final previous = _urlOf(id);
+    String? uploaded;
+    if (file != null) {
+      uploaded = await repository.uploadFile(file);
+      draft = draft.withUrl(uploaded);
+    }
+    try {
+      await repository.saveScript(draft, id: id);
+    } on HubException {
+      if (uploaded != null) await _discard(uploaded);
+      rethrow;
+    }
+    if (previous != null && previous != draft.downloadUrl) await _discard(previous);
     await refresh();
   }
 
   Future<void> delete(String id) async {
+    final url = _urlOf(id);
     await repository.deleteScript(id);
+    if (url != null) await _discard(url);
     await refresh();
+  }
+
+  String? _urlOf(String? id) => scripts.where((s) => s.id == id).firstOrNull?.downloadUrl;
+
+  /// Gagal membersihkan file lama tidak membatalkan perubahan script.
+  Future<void> _discard(String url) async {
+    try {
+      await repository.removeFile(url);
+    } on HubException {
+      // File tertinggal di Storage, tidak berdampak ke pengguna.
+    }
   }
 
   @override
