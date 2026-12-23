@@ -32,6 +32,7 @@ class EditorPage extends StatefulWidget {
 
 class _EditorPageState extends State<EditorPage> {
   late final _title = TextEditingController(text: widget.script?.title);
+
   /// Lokasi file unggahan milik script yang sedang diubah.
   late final String? _uploaded = uploadedPath(widget.script?.downloadUrl ?? '');
   late final _link = TextEditingController(text: _uploaded == null ? widget.script?.downloadUrl : null);
@@ -152,7 +153,9 @@ class _EditorPageState extends State<EditorPage> {
                   else ...[
                     if (_file != null || _uploaded != null) ...[
                       Text(
-                        _file != null ? '${_file!.name} · ${_formatSize(_file!.size)}' : _uploaded!.split('/').last,
+                        _file != null
+                            ? '${_file!.name} · ${_formatSize(_file!.size)}'
+                            : _uploaded!.split('/').last,
                         style: mutedStyle,
                         textAlign: TextAlign.center,
                       ),
@@ -184,6 +187,5 @@ class _EditorPageState extends State<EditorPage> {
   }
 }
 
-String _formatSize(int bytes) => bytes < 1024 * 1024
-    ? '${(bytes / 1024).ceil()} KB'
-    : '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+String _formatSize(int bytes) =>
+    bytes < 1024 * 1024 ? '${(bytes / 1024).ceil()} KB' : '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';

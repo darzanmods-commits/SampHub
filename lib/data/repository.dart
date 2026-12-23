@@ -139,7 +139,11 @@ class SupabaseHubRepository implements HubRepository {
   Future<String> uploadFile(PickedFile file) => _guard(() async {
     final bucket = _client.storage.from('scripts');
     final path = '${DateTime.now().microsecondsSinceEpoch}/${safeFileName(file.name)}';
-    await bucket.upload(path, File(file.path), fileOptions: const FileOptions(contentType: 'application/octet-stream'));
+    await bucket.upload(
+      path,
+      File(file.path),
+      fileOptions: const FileOptions(contentType: 'application/octet-stream'),
+    );
     // ?download membuat browser menyimpan file, bukan menampilkannya.
     return '$uploadPrefix$path?download=';
   });

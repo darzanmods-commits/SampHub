@@ -33,7 +33,11 @@ class AndroidFiles implements DeviceFiles {
   Future<PickedFile?> pick() async {
     final file = await _channel.invokeMapMethod<String, Object?>('pick', {'maxSize': maxFileSize});
     if (file == null) return null;
-    return PickedFile(path: file['path']! as String, name: file['name']! as String, size: file['size']! as int);
+    return PickedFile(
+      path: file['path']! as String,
+      name: file['name']! as String,
+      size: file['size']! as int,
+    );
   }
 
   @override

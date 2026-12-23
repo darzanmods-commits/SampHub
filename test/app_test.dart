@@ -295,7 +295,10 @@ void main() {
     await store.refresh();
 
     const draft = ScriptDraft(title: 'Uji', description: '', category: ScriptCategory.cleo, downloadUrl: '');
-    await store.save(draft, file: const PickedFile(path: '/tmp/a', name: 'mod saya.cs', size: 10));
+    await store.save(
+      draft,
+      file: const PickedFile(path: '/tmp/a', name: 'mod saya.cs', size: 10),
+    );
     final url = store.scripts.first.downloadUrl;
     expect(uploadedPath(url), '1/mod_saya.cs');
 
