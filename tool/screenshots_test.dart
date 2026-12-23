@@ -25,7 +25,14 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  Future<void> shoot(WidgetTester tester, String name, {int tab = 0, Account? account, String? tapText, bool first = false}) async {
+  Future<void> shoot(
+    WidgetTester tester,
+    String name, {
+    int tab = 0,
+    Account? account,
+    String? tapText,
+    bool first = false,
+  }) async {
     tester.view.physicalSize = const Size(780, 1688);
     tester.view.devicePixelRatio = 2;
     tester.view.padding = const FakeViewPadding(top: 80, bottom: 40);
@@ -55,10 +62,19 @@ void main() {
   testWidgets('detail', (t) => shoot(t, 'detail', tapText: 'Auto Login'));
   testWidgets('login', (t) => shoot(t, 'login', tab: 1));
   testWidgets('dashboard', (t) => shoot(t, 'dashboard', tab: 1, account: const Account('admin', Role.admin)));
-  testWidgets('editor', (t) => shoot(t, 'editor', tab: 1, account: const Account('admin', Role.admin), tapText: 'Tambah script'));
+  testWidgets(
+    'editor',
+    (t) => shoot(t, 'editor', tab: 1, account: const Account('admin', Role.admin), tapText: 'Tambah script'),
+  );
   testWidgets(
     'developer',
-    (t) => shoot(t, 'developer',
-        tab: 1, account: const Account('Ravvion', Role.developer), tapText: 'Admin', first: true),
+    (t) => shoot(
+      t,
+      'developer',
+      tab: 1,
+      account: const Account('Ravvion', Role.developer),
+      tapText: 'Admin',
+      first: true,
+    ),
   );
 }

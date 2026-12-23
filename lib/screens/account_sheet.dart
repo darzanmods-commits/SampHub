@@ -40,7 +40,8 @@ class _AccountFormState extends State<_AccountForm> {
   Future<void> _save() async {
     final username = _username.text.trim();
     final password = _next.text.isEmpty ? null : _next.text;
-    final error = usernameError(username) ??
+    final error =
+        usernameError(username) ??
         (password == null ? null : passwordError(password)) ??
         (_next.text == _repeat.text ? null : 'Konfirmasi password tidak sama') ??
         (_current.text.isEmpty ? 'Isi password saat ini' : null);

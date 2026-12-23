@@ -53,11 +53,11 @@ class SupabaseHubRepository implements HubRepository {
 
   @override
   Future<Account?> currentAccount() => _guard(() async {
-        if (_client.auth.currentSession == null) return null;
-        final account = await _myAccount();
-        if (account == null) await _client.auth.signOut();
-        return account;
-      });
+    if (_client.auth.currentSession == null) return null;
+    final account = await _myAccount();
+    if (account == null) await _client.auth.signOut();
+    return account;
+  });
 
   Future<Account?> _myAccount() async {
     final rows = await _client.rpc<List<dynamic>>('my_account');
@@ -72,15 +72,15 @@ class SupabaseHubRepository implements HubRepository {
 
   @override
   Future<Account> signIn(String username, String password) => _guard(() async {
-        final email = '${username.trim().toLowerCase()}@$_emailDomain';
-        await _client.auth.signInWithPassword(email: email, password: password);
-        final account = await _myAccount();
-        if (account == null) {
-          await _client.auth.signOut();
-          throw const HubException('Akun tidak memiliki akses');
-        }
-        return account;
-      });
+    final email = '${username.trim().toLowerCase()}@$_emailDomain';
+    await _client.auth.signInWithPassword(email: email, password: password);
+    final account = await _myAccount();
+    if (account == null) {
+      await _client.auth.signOut();
+      throw const HubException('Akun tidak memiliki akses');
+    }
+    return account;
+  });
 
   @override
   Future<void> signOut() => _guard(() => _client.auth.signOut());
@@ -88,25 +88,27 @@ class SupabaseHubRepository implements HubRepository {
   @override
   Future<void> updateAccount({required String current, required String username, String? password}) =>
       _guard(() async {
-        await _client.rpc<void>('change_my_account',
-            params: {'p_current': current, 'p_username': username, 'p_password': password});
+        await _client.rpc<void>(
+          'change_my_account',
+          params: {'p_current': current, 'p_username': username, 'p_password': password},
+        );
       });
 
   @override
   Future<List<AdminEntry>> fetchAdmins() => _guard(() async {
-        final rows = await _client.rpc<List<dynamic>>('list_admins');
-        return [for (final row in rows) AdminEntry.fromJson(row as Map<String, dynamic>)];
-      });
+    final rows = await _client.rpc<List<dynamic>>('list_admins');
+    return [for (final row in rows) AdminEntry.fromJson(row as Map<String, dynamic>)];
+  });
 
   @override
   Future<void> createAdmin(String username, String password) => _guard(() async {
-        await _client.rpc<void>('create_admin', params: {'p_username': username, 'p_password': password});
-      });
+    await _client.rpc<void>('create_admin', params: {'p_username': username, 'p_password': password});
+  });
 
   @override
   Future<void> deleteAdmin(String id) => _guard(() async {
-        await _client.rpc<void>('delete_admin', params: {'p_id': id});
-      });
+    await _client.rpc<void>('delete_admin', params: {'p_id': id});
+  });
 
   @override
   Future<void> saveScript(ScriptDraft draft, {String? id}) => _guard(() async {
