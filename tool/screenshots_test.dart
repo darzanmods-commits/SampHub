@@ -46,12 +46,15 @@ void main() {
         store: HubStore(FakeRepository(account: account)),
         updates: Updates(
           current: '1.0',
-          client: MockClient((_) async => newVersion == null
-              ? http.Response('', 404)
-              : http.Response(
-                  '{"version":"$newVersion","notes":["Contoh catatan pembaruan","Perbaikan kecil"],'
-                  '"url":"https://github.com/darzanmods-commits/SampHub/releases/download/a/b.apk"}',
-                  200)),
+          client: MockClient(
+            (_) async => newVersion == null
+                ? http.Response('', 404)
+                : http.Response(
+                    '{"version":"$newVersion","notes":["Contoh catatan pembaruan","Perbaikan kecil"],'
+                    '"url":"https://github.com/darzanmods-commits/SampHub/releases/download/a/b.apk"}',
+                    200,
+                  ),
+          ),
         ),
         initialTab: tab,
       ),

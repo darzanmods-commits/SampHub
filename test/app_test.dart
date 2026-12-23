@@ -29,19 +29,19 @@ const _developer = Account('Ravvion', Role.developer);
 
 /// Tanpa [version], server menjawab belum ada rilis.
 Updates fakeUpdates({String? version, List<String> notes = const []}) => Updates(
-      current: '1.0',
-      client: MockClient((_) async {
-        if (version == null) return http.Response('', 404);
-        return http.Response(
-          jsonEncode({
-            'version': version,
-            'notes': notes,
-            'url': 'https://github.com/darzanmods-commits/SampHub/releases/download/v$version/SampHub.apk',
-          }),
-          200,
-        );
+  current: '1.0',
+  client: MockClient((_) async {
+    if (version == null) return http.Response('', 404);
+    return http.Response(
+      jsonEncode({
+        'version': version,
+        'notes': notes,
+        'url': 'https://github.com/darzanmods-commits/SampHub/releases/download/v$version/SampHub.apk',
       }),
+      200,
     );
+  }),
+);
 
 Finder field(String placeholder) =>
     find.byWidgetPredicate((w) => w is CupertinoTextField && w.placeholder == placeholder);
@@ -183,7 +183,10 @@ void main() {
   });
 
   testWidgets('versi baru memunculkan pop up beserta catatannya', (tester) async {
-    await pumpApp(tester, updates: fakeUpdates(version: '1.1', notes: ['Perbaikan pencarian']));
+    await pumpApp(
+      tester,
+      updates: fakeUpdates(version: '1.1', notes: ['Perbaikan pencarian']),
+    );
     expect(find.text('Pembaruan tersedia'), findsOneWidget);
     expect(find.text('Perbaikan pencarian'), findsOneWidget);
     await tester.tap(find.text('Nanti'));
