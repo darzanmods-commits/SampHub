@@ -1,0 +1,157 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import '../data/store.dart';
+import '../data/updates.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+import '../widgets/glass.dart';
+import 'about_page.dart';
+import 'dashboard_page.dart';
+import 'home_page.dart';
+import 'login_page.dart';
+import 'update_sheet.dart';
+
+/// Kerangka utama dengan tab bar kaca mengambang.
+class Shell extends StatefulWidget {
+  const Shell({super.key, required this.store, required this.updates, this.initialTab = 0});
+
+  final HubStore store;
+  final Updates updates;
+  final int initialTab;
+
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> {
+  late int _tab = widget.initialTab;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdate());
+  }
+
+  /// Pop up muncul sekali setiap aplikasi dibuka jika ada versi baru.
+  Future<void> _checkForUpdate() async {
+    await widget.updates.check();
+    final update = widget.updates.available;
+    if (update != null && mounted) await showUpdateSheet(context, update);
+  }
+
+  void _select(int tab) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _tab = tab);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets.bottom > 0;
+    return CupertinoPageScaffold(
+      child: AppBackground(
+        child: Stack(
+          children: [
+            ListenableBuilder(
+              listenable: widget.store,
+              builder: (context, _) => IndexedStack(
+                index: _tab,
+                sizing: StackFit.expand,
+                children: [
+                  HomePage(store: widget.store),
+                  widget.store.account == null
+                      ? LoginPage(store: widget.store)
+                      : DashboardPage(store: widget.store),
+                  AboutPage(updates: widget.updates),
+                ],
+              ),
+            ),
+            if (!keyboard)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: media.padding.bottom + 12,
+                child: Center(
+                  child: SizedBox(
+                    width: 318,
+                    child: _TabBar(selected: _tab, onSelect: _select),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TabBar extends StatelessWidget {
+  const _TabBar({required this.selected, required this.onSelect});
+
+  final int selected;
+  final ValueChanged<int> onSelect;
+
+  static const _items = [
+    (CupertinoIcons.square_grid_2x2_fill, 'Beranda'),
+    (CupertinoIcons.person_crop_circle_fill, 'Admin'),
+    (CupertinoIcons.info_circle_fill, 'About'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Glass(
+      radius: 34,
+      padding: const EdgeInsets.all(5),
+      child: SizedBox(
+        height: 56,
+        child: Stack(
+          children: [
+            AnimatedAlign(
+              duration: const Duration(milliseconds: 360),
+              curve: Curves.easeOutBack,
+              alignment: Alignment(-1 + 2 * selected / (_items.length - 1), 0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / _items.length,
+                heightFactor: 1,
+                child: const Glass(radius: 28, blur: false, opacity: 1.6, child: SizedBox.expand()),
+              ),
+            ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, item) in _items.indexed)
+                  Expanded(
+                    child: Semantics(
+                      selected: index == selected,
+                      child: Pressable(
+                        onTap: () => onSelect(index),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              item.$1,
+                              size: 22,
+                              color: index == selected ? AppColors.accent : AppColors.muted,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              item.$2,
+                              textScaler: TextScaler.noScaling,
+                              style: captionStyle.copyWith(
+                                fontSize: 11,
+                                color: index == selected ? AppColors.accent : AppColors.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

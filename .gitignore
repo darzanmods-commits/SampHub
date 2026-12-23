@@ -1,0 +1,15 @@
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+__pycache__/
+
+# Kunci tanda tangan: jangan pernah di-commit
+signing/
+*.jks
+*.keystore
+*.p12
+android/key.properties
+notes.json
+notes.md
+update.json
