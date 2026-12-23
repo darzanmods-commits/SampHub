@@ -110,7 +110,10 @@ class EmptyState extends StatelessWidget {
           Text(message, style: mutedStyle, textAlign: TextAlign.center),
           if (action != null) ...[
             const SizedBox(height: 16),
-            SizedBox(width: 160, child: GlassButton(label: action!, onTap: onAction)),
+            SizedBox(
+              width: 160,
+              child: GlassButton(label: action!, onTap: onAction),
+            ),
           ],
         ],
       ),

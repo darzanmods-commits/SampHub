@@ -30,7 +30,10 @@ void main() {
     tester.view.padding = const FakeViewPadding(top: 80, bottom: 40);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      SampHubApp(store: HubStore(FakeRepository(currentAdmin: admin)), initialTab: tab),
+      SampHubApp(
+        store: HubStore(FakeRepository(currentAdmin: admin)),
+        initialTab: tab,
+      ),
     );
     await tester.pumpAndSettle();
     if (tapText != null) {

@@ -191,7 +191,10 @@ class GlassButton extends StatelessWidget {
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (icon != null) ...[Icon(icon, size: 20, color: AppColors.text), const SizedBox(width: 8)],
+                      if (icon != null) ...[
+                        Icon(icon, size: 20, color: AppColors.text),
+                        const SizedBox(width: 8),
+                      ],
                       Text(label, style: strongStyle),
                     ],
                   ),

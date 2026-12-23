@@ -60,7 +60,11 @@ class _HomePageState extends State<HomePage> {
                     : CupertinoButton(
                         padding: const EdgeInsets.only(right: 8),
                         onPressed: () => setState(_search.clear),
-                        child: const Icon(CupertinoIcons.clear_circled_solid, size: 18, color: AppColors.faint),
+                        child: const Icon(
+                          CupertinoIcons.clear_circled_solid,
+                          size: 18,
+                          color: AppColors.faint,
+                        ),
                       ),
               ),
               const SizedBox(height: 12),

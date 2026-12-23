@@ -48,17 +48,17 @@ class FakeRepository implements HubRepository {
 
 /// Data contoh, hanya untuk pengujian dan tangkapan layar.
 List<Script> sampleScripts() => [
-      for (final (i, item) in const [
-        ('Auto Login', 'Masuk server otomatis dengan akun tersimpan.', ScriptCategory.monetloader),
-        ('Speedometer HD', 'Indikator kecepatan dan kondisi kendaraan.', ScriptCategory.cleo),
-        ('AML Fix Crash', 'Perbaikan crash saat memuat tekstur.', ScriptCategory.aml),
-      ].indexed)
-        Script(
-          id: '$i',
-          title: item.$1,
-          description: item.$2,
-          category: item.$3,
-          downloadUrl: 'https://example.com/file$i.zip',
-          createdAt: DateTime(2026, 12, 20 - i),
-        ),
-    ];
+  for (final (i, item) in const [
+    ('Auto Login', 'Masuk server otomatis dengan akun tersimpan.', ScriptCategory.monetloader),
+    ('Speedometer HD', 'Indikator kecepatan dan kondisi kendaraan.', ScriptCategory.cleo),
+    ('AML Fix Crash', 'Perbaikan crash saat memuat tekstur.', ScriptCategory.aml),
+  ].indexed)
+    Script(
+      id: '$i',
+      title: item.$1,
+      description: item.$2,
+      category: item.$3,
+      downloadUrl: 'https://example.com/file$i.zip',
+      createdAt: DateTime(2026, 12, 20 - i),
+    ),
+];

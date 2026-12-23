@@ -38,61 +38,60 @@ class SupabaseHubRepository implements HubRepository {
 
   @override
   Future<List<Script>> fetchScripts() => _guard(() async {
-        final rows = await _client.from('scripts').select().order('created_at', ascending: false);
-        return rows.map(Script.fromJson).toList();
-      });
+    final rows = await _client.from('scripts').select().order('created_at', ascending: false);
+    return rows.map(Script.fromJson).toList();
+  });
 
   @override
   String? get currentAdmin => _client.auth.currentUser?.email?.split('@').first;
 
   @override
-  Stream<void> get signedOut => _client.auth.onAuthStateChange
-      .where((state) => state.event == AuthChangeEvent.signedOut)
-      .map((_) {});
+  Stream<void> get signedOut =>
+      _client.auth.onAuthStateChange.where((state) => state.event == AuthChangeEvent.signedOut).map((_) {});
 
   @override
   Future<String> signIn(String username, String password) => _guard(() async {
-        final name = username.trim().toLowerCase();
-        await _client.auth.signInWithPassword(email: '$name@$_emailDomain', password: password);
-        final isAdmin = await _client.rpc<bool>('is_admin');
-        if (!isAdmin) {
-          await _client.auth.signOut();
-          throw const HubException('Akun ini bukan admin');
-        }
-        return name;
-      });
+    final name = username.trim().toLowerCase();
+    await _client.auth.signInWithPassword(email: '$name@$_emailDomain', password: password);
+    final isAdmin = await _client.rpc<bool>('is_admin');
+    if (!isAdmin) {
+      await _client.auth.signOut();
+      throw const HubException('Akun ini bukan admin');
+    }
+    return name;
+  });
 
   @override
   Future<void> signOut() => _guard(() => _client.auth.signOut());
 
   @override
   Future<void> changePassword(String current, String next) => _guard(() async {
-        final email = _client.auth.currentUser?.email;
-        if (email == null) throw const HubException('Sesi berakhir, masuk kembali');
-        try {
-          await _client.auth.signInWithPassword(email: email, password: current);
-        } on AuthException catch (e) {
-          if (e.code == 'invalid_credentials') throw const HubException('Password lama salah');
-          rethrow;
-        }
-        await _client.auth.updateUser(UserAttributes(password: next));
-      });
+    final email = _client.auth.currentUser?.email;
+    if (email == null) throw const HubException('Sesi berakhir, masuk kembali');
+    try {
+      await _client.auth.signInWithPassword(email: email, password: current);
+    } on AuthException catch (e) {
+      if (e.code == 'invalid_credentials') throw const HubException('Password lama salah');
+      rethrow;
+    }
+    await _client.auth.updateUser(UserAttributes(password: next));
+  });
 
   @override
   Future<void> saveScript(ScriptDraft draft, {String? id}) => _guard(() async {
-        final table = _client.from('scripts');
-        final rows = id == null
-            ? await table.insert(draft.toJson()).select('id')
-            : await table.update(draft.toJson()).eq('id', id).select('id');
-        if (rows.isEmpty) throw const HubException('Perubahan ditolak');
-      });
+    final table = _client.from('scripts');
+    final rows = id == null
+        ? await table.insert(draft.toJson()).select('id')
+        : await table.update(draft.toJson()).eq('id', id).select('id');
+    if (rows.isEmpty) throw const HubException('Perubahan ditolak');
+  });
 
   @override
   Future<void> deleteScript(String id) => _guard(() async {
-        // RLS tidak melempar error saat menolak, jadi cek baris yang terhapus.
-        final rows = await _client.from('scripts').delete().eq('id', id).select('id');
-        if (rows.isEmpty) throw const HubException('Script tidak bisa dihapus');
-      });
+    // RLS tidak melempar error saat menolak, jadi cek baris yang terhapus.
+    final rows = await _client.from('scripts').delete().eq('id', id).select('id');
+    if (rows.isEmpty) throw const HubException('Script tidak bisa dihapus');
+  });
 
   Future<T> _guard<T>(Future<T> Function() run) async {
     try {

@@ -28,4 +28,9 @@ const titleStyle = TextStyle(fontSize: 32, fontWeight: FontWeight.w700, letterSp
 const headingStyle = TextStyle(fontSize: 21, fontWeight: FontWeight.w700, letterSpacing: -0.5);
 const strongStyle = TextStyle(fontSize: 17, fontWeight: FontWeight.w600, letterSpacing: -0.3);
 const mutedStyle = TextStyle(fontSize: 14, color: AppColors.muted);
-const captionStyle = TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.faint, letterSpacing: 0);
+const captionStyle = TextStyle(
+  fontSize: 12,
+  fontWeight: FontWeight.w500,
+  color: AppColors.faint,
+  letterSpacing: 0,
+);

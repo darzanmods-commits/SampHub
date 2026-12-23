@@ -22,13 +22,13 @@ class Script {
   });
 
   factory Script.fromJson(Map<String, dynamic> json) => Script(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        description: json['description'] as String? ?? '',
-        category: ScriptCategory.values.byName(json['category'] as String),
-        downloadUrl: json['download_url'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
-      );
+    id: json['id'] as String,
+    title: json['title'] as String,
+    description: json['description'] as String? ?? '',
+    category: ScriptCategory.values.byName(json['category'] as String),
+    downloadUrl: json['download_url'] as String,
+    createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+  );
 
   final String id;
   final String title;
@@ -57,11 +57,11 @@ class ScriptDraft {
   final String downloadUrl;
 
   Map<String, dynamic> toJson() => {
-        'title': title,
-        'description': description,
-        'category': category.name,
-        'download_url': downloadUrl,
-      };
+    'title': title,
+    'description': description,
+    'category': category.name,
+    'download_url': downloadUrl,
+  };
 }
 
 /// Hanya tautan http/https dengan host yang diterima.

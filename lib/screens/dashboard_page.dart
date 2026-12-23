@@ -16,7 +16,9 @@ class DashboardPage extends StatelessWidget {
 
   void _edit(BuildContext context, [Script? script]) {
     Navigator.of(context).push(
-      CupertinoPageRoute<void>(builder: (_) => EditorPage(store: store, script: script)),
+      CupertinoPageRoute<void>(
+        builder: (_) => EditorPage(store: store, script: script),
+      ),
     );
   }
 
@@ -113,7 +115,12 @@ class DashboardPage extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(script.title, style: strongStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                              Text(
+                                script.title,
+                                style: strongStyle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                               const SizedBox(height: 6),
                               CategoryTag(script.category),
                             ],
@@ -127,8 +134,12 @@ class DashboardPage extends StatelessWidget {
                         CupertinoButton(
                           padding: const EdgeInsets.all(10),
                           onPressed: () => _delete(context, script),
-                          child: const Icon(CupertinoIcons.trash,
-                              size: 20, color: AppColors.danger, semanticLabel: 'Hapus'),
+                          child: const Icon(
+                            CupertinoIcons.trash,
+                            size: 20,
+                            color: AppColors.danger,
+                            semanticLabel: 'Hapus',
+                          ),
                         ),
                       ],
                     ),
@@ -160,7 +171,10 @@ class _Stat extends StatelessWidget {
           children: [
             Text('$value', style: headingStyle.copyWith(color: color)),
             const SizedBox(height: 2),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: captionStyle)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, style: captionStyle),
+            ),
           ],
         ),
       ),

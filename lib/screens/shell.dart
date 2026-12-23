@@ -54,7 +54,10 @@ class _ShellState extends State<Shell> {
                 right: 0,
                 bottom: media.padding.bottom + 12,
                 child: Center(
-                  child: SizedBox(width: 232, child: _TabBar(selected: _tab, onSelect: _select)),
+                  child: SizedBox(
+                    width: 232,
+                    child: _TabBar(selected: _tab, onSelect: _select),
+                  ),
                 ),
               ),
           ],
@@ -106,7 +109,11 @@ class _TabBar extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(item.$1, size: 22, color: index == selected ? AppColors.accent : AppColors.muted),
+                            Icon(
+                              item.$1,
+                              size: 22,
+                              color: index == selected ? AppColors.accent : AppColors.muted,
+                            ),
                             const SizedBox(height: 2),
                             Text(
                               item.$2,
