@@ -66,15 +66,27 @@ launch = """<?xml version="1.0" encoding="utf-8"?>
 for d in ("drawable", "drawable-v21"):
     (RES / d).mkdir(exist_ok=True)
     (RES / d / "launch_background.xml").write_text(launch)
-(RES / "values-v31").mkdir(exist_ok=True)
-(RES / "values-v31/styles.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+
+def styles(splash):
+    launch_items = (
+        """        <item name="android:windowSplashScreenBackground">@color/brand_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>"""
+        if splash
+        else """        <item name="android:windowBackground">@drawable/launch_background</item>"""
+    )
+    return f"""<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
-        <item name="android:windowSplashScreenBackground">@color/brand_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+{launch_items}
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/brand_background</item>
     </style>
 </resources>
-""")
+"""
+
+
+# Aplikasi selalu gelap, jadi mode terang dan malam memakai tema yang sama.
+for folder in ("values", "values-night", "values-v31", "values-night-v31"):
+    (RES / folder).mkdir(exist_ok=True)
+    (RES / folder / "styles.xml").write_text(styles(splash=folder.endswith("v31")))

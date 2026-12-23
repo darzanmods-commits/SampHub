@@ -332,8 +332,10 @@ class GlassSegments<T> extends StatelessWidget {
                       selected: value == selected,
                       child: Pressable(
                         onTap: () => onChanged(value),
-                        child: Center(
-                          child: FittedBox(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 7),
+                          child: Center(
+                            child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
                               labelOf(value),
@@ -343,6 +345,7 @@ class GlassSegments<T> extends StatelessWidget {
                                 color: value == selected ? AppColors.text : AppColors.muted,
                               ),
                             ),
+                          ),
                           ),
                         ),
                       ),
