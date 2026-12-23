@@ -4,9 +4,9 @@
 
 Penyimpanan script MonetLoader, CLEO, dan AML untuk GTA SA-MP. Aplikasi Android dengan Flutter, database Supabase.
 
-| Beranda | Detail | Login | Dashboard | Editor |
-|---|---|---|---|---|
-| ![Beranda](docs/screenshots/beranda.png) | ![Detail](docs/screenshots/detail.png) | ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) | ![Editor](docs/screenshots/editor.png) |
+| Beranda | Detail | Login | Dashboard | Editor | Developer |
+|---|---|---|---|---|---|
+| ![Beranda](docs/screenshots/beranda.png) | ![Detail](docs/screenshots/detail.png) | ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) | ![Editor](docs/screenshots/editor.png) | ![Developer](docs/screenshots/developer.png) |
 
 <sub>Tangkapan layar dibuat oleh pengujian Flutter dengan data contoh.</sub>
 
@@ -14,8 +14,16 @@ Penyimpanan script MonetLoader, CLEO, dan AML untuk GTA SA-MP. Aplikasi Android 
 
 - Daftar script dengan pencarian dan filter kategori (tanpa login)
 - Judul, deskripsi, link download, salin tautan
-- Login admin dengan username dan password
-- Dashboard: statistik, tambah, ubah, hapus, ganti password
+- Login developer dan admin dengan username dan password
+- Dashboard: statistik, tambah, ubah, hapus script
+- Ganti username dan password akun sendiri
+- Developer: daftar admin beserta password, tambah dan hapus admin
+
+| Hak akses | Admin | Developer |
+|---|---|---|
+| Kelola script | ✓ | ✓ |
+| Ganti akun sendiri | ✓ | ✓ |
+| Lihat, tambah, hapus admin | | ✓ |
 
 ## Mendapatkan APK
 
@@ -37,8 +45,9 @@ Simpan cadangan keystore; jika hilang, pengguna harus memasang ulang aplikasi.
 ## Database
 
 - Skema: `supabase/migrations/`
-- Admin baru: `supabase/create_admin.sql` (jalankan di SQL Editor)
-- Row Level Security: semua orang bisa membaca, hanya akun di tabel `admins` yang bisa menulis
+- Akun developer: `supabase/create_developer.sql` (jalankan di SQL Editor); akun admin dibuat dari aplikasi
+- Row Level Security: semua orang bisa membaca script, hanya developer dan admin yang bisa menulis
+- Password admin juga disimpan terenkripsi di Supabase Vault agar developer bisa melihatnya. Admin sebaiknya tidak memakai password yang sama dengan akun lain. Password developer hanya disimpan sebagai hash.
 - Pendaftaran publik dimatikan
 
 Username dipetakan ke email internal `username@admin.samphub.app`; tidak ada email yang dikirim.

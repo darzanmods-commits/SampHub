@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:samphub/app.dart';
+import 'package:samphub/data/account.dart';
 import 'package:samphub/data/store.dart';
 
 import '../test/fake_repository.dart';
@@ -24,20 +25,20 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  Future<void> shoot(WidgetTester tester, String name, {int tab = 0, String? admin, String? tapText}) async {
+  Future<void> shoot(WidgetTester tester, String name, {int tab = 0, Account? account, String? tapText, bool first = false}) async {
     tester.view.physicalSize = const Size(780, 1688);
     tester.view.devicePixelRatio = 2;
     tester.view.padding = const FakeViewPadding(top: 80, bottom: 40);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       SampHubApp(
-        store: HubStore(FakeRepository(currentAdmin: admin)),
+        store: HubStore(FakeRepository(account: account)),
         initialTab: tab,
       ),
     );
     await tester.pumpAndSettle();
     if (tapText != null) {
-      await tester.tap(find.text(tapText));
+      await tester.tap(first ? find.text(tapText).first : find.text(tapText));
       await tester.pumpAndSettle();
     }
     // Decode gambar berjalan di luar fake async.
@@ -53,6 +54,11 @@ void main() {
   testWidgets('beranda', (t) => shoot(t, 'beranda'));
   testWidgets('detail', (t) => shoot(t, 'detail', tapText: 'Auto Login'));
   testWidgets('login', (t) => shoot(t, 'login', tab: 1));
-  testWidgets('dashboard', (t) => shoot(t, 'dashboard', tab: 1, admin: 'admin'));
-  testWidgets('editor', (t) => shoot(t, 'editor', tab: 1, admin: 'admin', tapText: 'Tambah script'));
+  testWidgets('dashboard', (t) => shoot(t, 'dashboard', tab: 1, account: const Account('admin', Role.admin)));
+  testWidgets('editor', (t) => shoot(t, 'editor', tab: 1, account: const Account('admin', Role.admin), tapText: 'Tambah script'));
+  testWidgets(
+    'developer',
+    (t) => shoot(t, 'developer',
+        tab: 1, account: const Account('Ravvion', Role.developer), tapText: 'Admin', first: true),
+  );
 }

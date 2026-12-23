@@ -1,18 +1,44 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../data/account.dart';
 import '../data/repository.dart';
 import '../data/script.dart';
 import '../data/store.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/glass.dart';
+import 'account_sheet.dart';
+import 'admins_section.dart';
 import 'editor_page.dart';
-import 'password_sheet.dart';
 
-class DashboardPage extends StatelessWidget {
+enum _Section {
+  scripts('Script'),
+  admins('Admin');
+
+  const _Section(this.label);
+
+  final String label;
+}
+
+class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key, required this.store});
 
   final HubStore store;
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  _Section _section = _Section.scripts;
+  final _admins = GlobalKey<AdminsSectionState>();
+
+  HubStore get store => widget.store;
+
+  Future<void> _refresh() async {
+    await store.refresh();
+    await _admins.currentState?.load();
+  }
 
   void _edit(BuildContext context, [Script? script]) {
     Navigator.of(context).push(
@@ -44,8 +70,11 @@ class DashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scripts = store.scripts;
+    final account = store.account;
+    if (account == null) return const SizedBox.shrink();
+    final showAdmins = account.isDeveloper && _section == _Section.admins;
     return PageScroll(
-      onRefresh: store.refresh,
+      onRefresh: _refresh,
       slivers: [
         SliverContent(
           child: Column(
@@ -61,14 +90,14 @@ class DashboardPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text('Dashboard', style: headingStyle),
-                        Text(store.admin ?? '', style: captionStyle),
+                        Text('${account.username} · ${account.role.label}', style: captionStyle),
                       ],
                     ),
                   ),
                   GlassIconButton(
-                    icon: CupertinoIcons.lock_rotation,
-                    label: 'Ganti password',
-                    onTap: () => showPasswordSheet(context, store.repository),
+                    icon: CupertinoIcons.person_crop_circle,
+                    label: 'Akun saya',
+                    onTap: () => showAccountSheet(context, store),
                   ),
                   const SizedBox(width: 8),
                   GlassIconButton(
@@ -78,73 +107,87 @@ class DashboardPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  _Stat('Total', scripts.length, AppColors.text),
-                  for (final c in ScriptCategory.values) ...[
-                    const SizedBox(width: 8),
-                    _Stat(c.label, scripts.where((s) => s.category == c).length, c.color),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 14),
-              GlassButton(
-                label: 'Tambah script',
-                icon: CupertinoIcons.add,
-                primary: true,
-                onTap: () => _edit(context),
-              ),
-              const SizedBox(height: 18),
-              if (store.error != null) ...[
-                Text(store.error!, style: mutedStyle.copyWith(color: AppColors.danger)),
-                const SizedBox(height: 12),
+              if (account.isDeveloper) ...[
+                const SizedBox(height: 18),
+                GlassSegments<_Section>(
+                  values: _Section.values,
+                  selected: _section,
+                  labelOf: (s) => s.label,
+                  onChanged: (s) => setState(() => _section = s),
+                ),
               ],
-              if (scripts.isEmpty && !store.loading && store.error == null)
-                const EmptyState(message: 'Belum ada script'),
-              for (final script in scripts)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Glass(
-                    blur: false,
-                    radius: 22,
-                    padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                script.title,
-                                style: strongStyle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 6),
-                              CategoryTag(script.category),
-                            ],
+              if (showAdmins) ...[
+                const SizedBox(height: 14),
+                AdminsSection(key: _admins, repository: store.repository),
+              ] else ...[
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    _Stat('Total', scripts.length, AppColors.text),
+                    for (final c in ScriptCategory.values) ...[
+                      const SizedBox(width: 8),
+                      _Stat(c.label, scripts.where((s) => s.category == c).length, c.color),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 14),
+                GlassButton(
+                  label: 'Tambah script',
+                  icon: CupertinoIcons.add,
+                  primary: true,
+                  onTap: () => _edit(context),
+                ),
+                const SizedBox(height: 18),
+                if (store.error != null) ...[
+                  Text(store.error!, style: mutedStyle.copyWith(color: AppColors.danger)),
+                  const SizedBox(height: 12),
+                ],
+                if (scripts.isEmpty && !store.loading && store.error == null)
+                  const EmptyState(message: 'Belum ada script'),
+                for (final script in scripts)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Glass(
+                      blur: false,
+                      radius: 22,
+                      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  script.title,
+                                  style: strongStyle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 6),
+                                CategoryTag(script.category),
+                              ],
+                            ),
                           ),
-                        ),
-                        CupertinoButton(
-                          padding: const EdgeInsets.all(10),
-                          onPressed: () => _edit(context, script),
-                          child: const Icon(CupertinoIcons.pencil, size: 20, semanticLabel: 'Ubah'),
-                        ),
-                        CupertinoButton(
-                          padding: const EdgeInsets.all(10),
-                          onPressed: () => _delete(context, script),
-                          child: const Icon(
-                            CupertinoIcons.trash,
-                            size: 20,
-                            color: AppColors.danger,
-                            semanticLabel: 'Hapus',
+                          CupertinoButton(
+                            padding: const EdgeInsets.all(10),
+                            onPressed: () => _edit(context, script),
+                            child: const Icon(CupertinoIcons.pencil, size: 20, semanticLabel: 'Ubah'),
                           ),
-                        ),
-                      ],
+                          CupertinoButton(
+                            padding: const EdgeInsets.all(10),
+                            onPressed: () => _delete(context, script),
+                            child: const Icon(
+                              CupertinoIcons.trash,
+                              size: 20,
+                              color: AppColors.danger,
+                              semanticLabel: 'Hapus',
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+              ],
             ],
           ),
         ),

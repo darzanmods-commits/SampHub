@@ -64,7 +64,7 @@ class _LoginPageState extends State<LoginPage> {
               children: [
                 const Center(child: Logo(size: 136)),
                 const SizedBox(height: 20),
-                const Text('Masuk Admin', style: headingStyle, textAlign: TextAlign.center),
+                const Text('Masuk ke akun', style: headingStyle, textAlign: TextAlign.center),
                 const SizedBox(height: 24),
                 GlassField(
                   controller: _username,

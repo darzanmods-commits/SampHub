@@ -42,7 +42,7 @@ class _ShellState extends State<Shell> {
                 sizing: StackFit.expand,
                 children: [
                   HomePage(store: widget.store),
-                  widget.store.admin == null
+                  widget.store.account == null
                       ? LoginPage(store: widget.store)
                       : DashboardPage(store: widget.store),
                 ],

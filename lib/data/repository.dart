@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'account.dart';
 import 'script.dart';
 
 /// Pesan kesalahan yang aman ditampilkan ke pengguna.
@@ -15,15 +16,23 @@ class HubException implements Exception {
 abstract class HubRepository {
   Future<List<Script>> fetchScripts();
 
-  /// Username admin dari sesi tersimpan, atau null.
-  String? get currentAdmin;
+  /// Akun dari sesi tersimpan, atau null. Sesi akun yang sudah dihapus diakhiri.
+  Future<Account?> currentAccount();
 
   /// Berbunyi saat sesi berakhir di luar tombol keluar.
   Stream<void> get signedOut;
 
-  Future<String> signIn(String username, String password);
+  Future<Account> signIn(String username, String password);
   Future<void> signOut();
-  Future<void> changePassword(String current, String next);
+
+  /// Ganti username dan, bila [password] diisi, password akun sendiri.
+  Future<void> updateAccount({required String current, required String username, String? password});
+
+  // Khusus developer.
+  Future<List<AdminEntry>> fetchAdmins();
+  Future<void> createAdmin(String username, String password);
+  Future<void> deleteAdmin(String id);
+
   Future<void> saveScript(ScriptDraft draft, {String? id});
   Future<void> deleteScript(String id);
 }
@@ -43,39 +52,61 @@ class SupabaseHubRepository implements HubRepository {
   });
 
   @override
-  String? get currentAdmin => _client.auth.currentUser?.email?.split('@').first;
+  Future<Account?> currentAccount() => _guard(() async {
+        if (_client.auth.currentSession == null) return null;
+        final account = await _myAccount();
+        if (account == null) await _client.auth.signOut();
+        return account;
+      });
+
+  Future<Account?> _myAccount() async {
+    final rows = await _client.rpc<List<dynamic>>('my_account');
+    if (rows.isEmpty) return null;
+    final row = rows.first as Map<String, dynamic>;
+    return Account(row['username'] as String, Role.values.byName(row['role'] as String));
+  }
 
   @override
   Stream<void> get signedOut =>
       _client.auth.onAuthStateChange.where((state) => state.event == AuthChangeEvent.signedOut).map((_) {});
 
   @override
-  Future<String> signIn(String username, String password) => _guard(() async {
-    final name = username.trim().toLowerCase();
-    await _client.auth.signInWithPassword(email: '$name@$_emailDomain', password: password);
-    final isAdmin = await _client.rpc<bool>('is_admin');
-    if (!isAdmin) {
-      await _client.auth.signOut();
-      throw const HubException('Akun ini bukan admin');
-    }
-    return name;
-  });
+  Future<Account> signIn(String username, String password) => _guard(() async {
+        final email = '${username.trim().toLowerCase()}@$_emailDomain';
+        await _client.auth.signInWithPassword(email: email, password: password);
+        final account = await _myAccount();
+        if (account == null) {
+          await _client.auth.signOut();
+          throw const HubException('Akun tidak memiliki akses');
+        }
+        return account;
+      });
 
   @override
   Future<void> signOut() => _guard(() => _client.auth.signOut());
 
   @override
-  Future<void> changePassword(String current, String next) => _guard(() async {
-    final email = _client.auth.currentUser?.email;
-    if (email == null) throw const HubException('Sesi berakhir, masuk kembali');
-    try {
-      await _client.auth.signInWithPassword(email: email, password: current);
-    } on AuthException catch (e) {
-      if (e.code == 'invalid_credentials') throw const HubException('Password lama salah');
-      rethrow;
-    }
-    await _client.auth.updateUser(UserAttributes(password: next));
-  });
+  Future<void> updateAccount({required String current, required String username, String? password}) =>
+      _guard(() async {
+        await _client.rpc<void>('change_my_account',
+            params: {'p_current': current, 'p_username': username, 'p_password': password});
+      });
+
+  @override
+  Future<List<AdminEntry>> fetchAdmins() => _guard(() async {
+        final rows = await _client.rpc<List<dynamic>>('list_admins');
+        return [for (final row in rows) AdminEntry.fromJson(row as Map<String, dynamic>)];
+      });
+
+  @override
+  Future<void> createAdmin(String username, String password) => _guard(() async {
+        await _client.rpc<void>('create_admin', params: {'p_username': username, 'p_password': password});
+      });
+
+  @override
+  Future<void> deleteAdmin(String id) => _guard(() async {
+        await _client.rpc<void>('delete_admin', params: {'p_id': id});
+      });
 
   @override
   Future<void> saveScript(ScriptDraft draft, {String? id}) => _guard(() async {
@@ -102,12 +133,18 @@ class SupabaseHubRepository implements HubRepository {
       throw HubException(switch (e.code) {
         'invalid_credentials' => 'Username atau password salah',
         'over_request_rate_limit' => 'Terlalu banyak percobaan, coba lagi nanti',
-        'same_password' => 'Password baru harus berbeda',
-        'weak_password' => 'Password terlalu lemah',
         _ => 'Autentikasi gagal, periksa koneksi',
       });
     } on PostgrestException catch (e) {
-      throw HubException(e.code == '42501' ? 'Akses ditolak' : 'Server menolak permintaan');
+      throw HubException(switch (e.message) {
+        'wrong_password' => 'Password saat ini salah',
+        'username_taken' => 'Username sudah dipakai',
+        'invalid_username' => 'Username tidak valid',
+        'invalid_password' => 'Password tidak valid',
+        'not_found' => 'Akun tidak ditemukan',
+        'forbidden' => 'Akses ditolak',
+        _ => e.code == '42501' ? 'Akses ditolak' : 'Server menolak permintaan',
+      });
     } catch (_) {
       throw const HubException('Tidak dapat terhubung ke server');
     }

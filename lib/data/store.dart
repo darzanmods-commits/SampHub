@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'account.dart';
 import 'repository.dart';
 import 'script.dart';
 
 /// State bersama untuk beranda dan dashboard.
 class HubStore extends ChangeNotifier {
-  HubStore(this.repository) : admin = repository.currentAdmin {
+  HubStore(this.repository) {
     _signedOut = repository.signedOut.listen((_) {
-      admin = null;
+      account = null;
       notifyListeners();
     });
     refresh();
@@ -21,9 +22,10 @@ class HubStore extends ChangeNotifier {
   List<Script> scripts = const [];
   bool loading = true;
   String? error;
-  String? admin;
+  Account? account;
 
   Future<void> refresh() async {
+    await refreshAccount();
     try {
       scripts = await repository.fetchScripts();
       error = null;
@@ -34,14 +36,29 @@ class HubStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> refreshAccount() async {
+    try {
+      account = await repository.currentAccount();
+      notifyListeners();
+    } on HubException {
+      // Sedang luring: pertahankan akun yang ada.
+    }
+  }
+
   Future<void> signIn(String username, String password) async {
-    admin = await repository.signIn(username, password);
+    account = await repository.signIn(username, password);
     notifyListeners();
   }
 
   Future<void> signOut() async {
     await repository.signOut();
-    admin = null;
+    account = null;
+    notifyListeners();
+  }
+
+  Future<void> updateAccount({required String current, required String username, String? password}) async {
+    await repository.updateAccount(current: current, username: username, password: password);
+    account = Account(username, account!.role);
     notifyListeners();
   }
 
