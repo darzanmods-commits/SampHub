@@ -1,0 +1,65 @@
+# Sementara: membuat proyek Android, lockfile, tangkapan layar, dan uji login.
+name: Bootstrap
+on:
+  push:
+    branches: ['arena/**']
+    paths: ['.github/workflows/bootstrap.yml']
+permissions:
+  contents: write
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Uji login dan RLS
+        run: |
+          URL=https://vctpvfmnpsghowqduyxx.supabase.co
+          KEY=sb_publishable_rtcBbm5H-9zdLkebS5fbIg_e6sbSVBF
+          report() { echo "::notice::$1"; }
+          report "baca anon: $(curl -s -o /dev/null -w '%{http_code}' "$URL/rest/v1/scripts?select=id" -H "apikey: $KEY")"
+          report "tulis anon: $(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/rest/v1/scripts" -H "apikey: $KEY" -H 'Content-Type: application/json' -d '{"title":"x","category":"aml","download_url":"https://a.id"}')"
+          TOKEN=$(curl -s -X POST "$URL/auth/v1/token?grant_type=password" -H "apikey: $KEY" -H 'Content-Type: application/json' -d '{"email":"citest@admin.samphub.app","password":"Cag9GwRuQoOTKDbum5m4"}' | jq -r '.access_token // empty')
+          report "login: $([ -n "$TOKEN" ] && echo ok || echo gagal)"
+          AUTH=(-H "apikey: $KEY" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Prefer: return=representation')
+          report "is_admin: $(curl -s -X POST "$URL/rest/v1/rpc/is_admin" "${AUTH[@]}" -d '{}')"
+          ID=$(curl -s -X POST "$URL/rest/v1/scripts" "${AUTH[@]}" -d '{"title":"uji","category":"aml","download_url":"https://a.id"}' | jq -r '.[0].id // empty')
+          report "tambah: $([ -n "$ID" ] && echo ok || echo gagal)"
+          report "ubah: $(curl -s -X PATCH "$URL/rest/v1/scripts?id=eq.$ID" "${AUTH[@]}" -d '{"title":"uji2"}' | jq -r '.[0].title')"
+          report "hapus: $(curl -s -X DELETE "$URL/rest/v1/scripts?id=eq.$ID" "${AUTH[@]}" | jq length)"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+      - name: Buat proyek Android
+        run: |
+          cp -r . /tmp/scaffold
+          flutter create --platforms=android --org com.darzanmods --project-name samphub /tmp/scaffold
+          cp -r /tmp/scaffold/android /tmp/scaffold/.metadata .
+          flutter pub get
+          pip install pillow
+          python3 tool/generate_icons.py
+      - name: Analisis
+        run: |
+          set -o pipefail
+          dart format --line-length 110 lib test tool
+          flutter analyze 2>&1 | tee /tmp/analyze.txt || (grep -E 'error|warning|info' /tmp/analyze.txt | head -10 | while read -r l; do echo "::error::$l"; done; false)
+      - name: Uji
+        run: |
+          set -o pipefail
+          flutter test 2>&1 | tee /tmp/test.txt || { echo "::error::$(grep -B5 -A25 -E 'EXCEPTION|Error:' /tmp/test.txt | head -70 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | head -c 3800)"; false; }
+      - name: Tangkapan layar
+        run: |
+          set -o pipefail
+          flutter test tool/screenshots_test.dart --update-goldens 2>&1 | tee /tmp/shot.txt || echo "::warning::$(grep -A20 -E 'EXCEPTION|Error:' /tmp/shot.txt | head -50 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | head -c 3800)"
+      - name: Build APK
+        run: |
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee /tmp/build.txt || { echo "::error::$(grep -A20 -E 'wrong|Error|FAIL' /tmp/build.txt | head -50 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | head -c 3800)"; false; }
+      - name: Simpan hasil ke branch
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add android .metadata pubspec.lock lib test tool docs 2>/dev/null || true
+          git commit -m "Tambah proyek Android, ikon, lockfile, tangkapan layar" && git push

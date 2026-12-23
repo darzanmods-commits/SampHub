@@ -1,0 +1,55 @@
+// Membuat tangkapan layar untuk README:
+//   flutter test tool/screenshots_test.dart --update-goldens
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:samphub/app.dart';
+import 'package:samphub/data/store.dart';
+
+import '../test/fake_repository.dart';
+
+Future<void> _loadFonts() async {
+  final manifest = jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
+  for (final entry in manifest.cast<Map<String, dynamic>>()) {
+    final loader = FontLoader(entry['family'] as String);
+    for (final font in (entry['fonts'] as List).cast<Map<String, dynamic>>()) {
+      loader.addFont(rootBundle.load(font['asset'] as String));
+    }
+    await loader.load();
+  }
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  Future<void> shoot(WidgetTester tester, String name, {int tab = 0, String? admin, String? tapText}) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    tester.view.padding = const FakeViewPadding(top: 80, bottom: 40);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      SampHubApp(store: HubStore(FakeRepository(currentAdmin: admin)), initialTab: tab),
+    );
+    await tester.pumpAndSettle();
+    if (tapText != null) {
+      await tester.tap(find.text(tapText));
+      await tester.pumpAndSettle();
+    }
+    // Decode gambar berjalan di luar fake async.
+    await tester.runAsync(() async {
+      for (final element in find.byType(Image).evaluate()) {
+        await precacheImage((element.widget as Image).image, element);
+      }
+    });
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(SampHubApp), matchesGoldenFile('../docs/screenshots/$name.png'));
+  }
+
+  testWidgets('beranda', (t) => shoot(t, 'beranda'));
+  testWidgets('detail', (t) => shoot(t, 'detail', tapText: 'Auto Login'));
+  testWidgets('login', (t) => shoot(t, 'login', tab: 1));
+  testWidgets('dashboard', (t) => shoot(t, 'dashboard', tab: 1, admin: 'admin'));
+  testWidgets('editor', (t) => shoot(t, 'editor', tab: 1, admin: 'admin', tapText: 'Tambah script'));
+}
