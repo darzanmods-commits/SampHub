@@ -54,7 +54,8 @@ class _EditorPageState extends State<EditorPage> {
       final file = await widget.files.pick();
       if (file != null && mounted) setState(() => _file = file);
     } on PlatformException catch (e) {
-      if (mounted) showToast(context, e.code == 'too_large' ? 'File maksimal 50 MB' : 'File tidak bisa dibuka');
+      if (!mounted) return;
+      showToast(context, e.code == 'too_large' ? 'File maksimal 50 MB' : 'File tidak bisa dibuka');
     }
   }
 
