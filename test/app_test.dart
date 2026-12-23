@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:samphub/app.dart';
 import 'package:samphub/data/account.dart';
+import 'package:samphub/data/device.dart';
 import 'package:samphub/data/script.dart';
 import 'package:samphub/data/store.dart';
 import 'package:samphub/data/updates.dart';
@@ -42,6 +44,26 @@ Updates fakeUpdates({String? version, List<String> notes = const []}) => Updates
     );
   }),
 );
+
+class FakeFiles implements DeviceFiles {
+  FakeFiles(this.dir);
+
+  final String dir;
+  bool allowed = true;
+  String? installed;
+
+  @override
+  Future<PickedFile?> pick() async => null;
+
+  @override
+  Future<String> updatesDir() async => dir;
+
+  @override
+  Future<bool> install(String path) async {
+    if (allowed) installed = path;
+    return allowed;
+  }
+}
 
 Finder field(String placeholder) =>
     find.byWidgetPredicate((w) => w is CupertinoTextField && w.placeholder == placeholder);
@@ -189,14 +211,14 @@ void main() {
     );
     expect(find.text('Pembaruan tersedia'), findsOneWidget);
     expect(find.text('Perbaikan pencarian'), findsOneWidget);
-    await tester.tap(find.text('Nanti saja'));
+    await tester.tap(find.text('Nanti'));
     await tester.pumpAndSettle();
     expect(find.text('Pembaruan tersedia'), findsNothing);
   });
 
   testWidgets('pop up muncul lagi saat aplikasi dibuka kembali', (tester) async {
     await pumpApp(tester, updates: fakeUpdates(version: '1.1'));
-    await tester.tap(find.text('Nanti saja'));
+    await tester.tap(find.text('Nanti'));
     await tester.pumpAndSettle();
     expect(find.text('Pembaruan tersedia'), findsNothing);
 
@@ -225,6 +247,63 @@ void main() {
   testWidgets('versi yang sama tidak memunculkan pop up', (tester) async {
     await pumpApp(tester, updates: fakeUpdates(version: '1.0'));
     expect(find.text('Pembaruan tersedia'), findsNothing);
+  });
+
+  test('pembaruan diunduh di aplikasi lalu dipasang', () async {
+    final temp = await Directory.systemTemp.createTemp();
+    addTearDown(() => temp.delete(recursive: true));
+    final files = FakeFiles('${temp.path}/updates');
+    var downloads = 0;
+    final updates = Updates(
+      current: '1.0',
+      files: files,
+      client: MockClient((request) async {
+        if (request.url.path.endsWith('update.json')) {
+          return http.Response(
+            jsonEncode({
+              'version': '1.1',
+              'notes': <String>[],
+              'url': 'https://github.com/darzanmods-commits/SampHub/releases/download/v1.1/SampHub.apk',
+            }),
+            200,
+          );
+        }
+        downloads++;
+        return http.Response('isi apk', 200);
+      }),
+    );
+    await updates.check();
+
+    // Izin memasang belum ada.
+    files.allowed = false;
+    await updates.downloadAndInstall();
+    expect(updates.downloaded, isTrue);
+    expect(updates.problem, isNotNull);
+
+    // Setelah diizinkan, APK yang sama dipasang tanpa mengunduh ulang.
+    files.allowed = true;
+    await updates.downloadAndInstall();
+    expect(updates.problem, isNull);
+    expect(File(files.installed!).readAsStringSync(), 'isi apk');
+    expect(downloads, 1);
+  });
+
+  test('file unggahan menggantikan link dan dibersihkan saat dihapus', () async {
+    final repository = FakeRepository();
+    final store = HubStore(repository);
+    addTearDown(store.dispose);
+    await store.refresh();
+
+    const draft = ScriptDraft(title: 'Uji', description: '', category: ScriptCategory.cleo, downloadUrl: '');
+    await store.save(
+      draft,
+      file: const PickedFile(path: '/tmp/a', name: 'mod saya.cs', size: 10),
+    );
+    final url = store.scripts.first.downloadUrl;
+    expect(uploadedPath(url), '1/mod_saya.cs');
+
+    await store.delete('baru');
+    expect(repository.removed, [url]);
   });
 
   test('perbandingan versi dan sumber unduhan', () {

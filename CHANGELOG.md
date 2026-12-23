@@ -2,6 +2,11 @@
 
 Bagian paling atas menjadi versi aplikasi dan isi pop up pembaruan.
 
+## 1.2
+- Pembaruan diunduh dan dipasang langsung dari aplikasi
+- Admin bisa mengunggah file script, tidak hanya link
+- Tombol pop up pembaruan kembali bersusun atas bawah
+
 ## 1.1
 - Logo aplikasi baru
 - Pop up pembaruan punya tombol Nanti saja di samping Update

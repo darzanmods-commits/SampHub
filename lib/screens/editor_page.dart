@@ -1,5 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 
+import '../data/device.dart';
 import '../data/repository.dart';
 import '../data/script.dart';
 import '../data/store.dart';
@@ -7,12 +9,22 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/glass.dart';
 
+enum _Source {
+  link('Link'),
+  file('File');
+
+  const _Source(this.label);
+
+  final String label;
+}
+
 /// Form tambah / ubah script.
 class EditorPage extends StatefulWidget {
-  const EditorPage({super.key, required this.store, this.script});
+  const EditorPage({super.key, required this.store, this.script, this.files = const AndroidFiles()});
 
   final HubStore store;
   final Script? script;
+  final DeviceFiles files;
 
   @override
   State<EditorPage> createState() => _EditorPageState();
@@ -20,7 +32,12 @@ class EditorPage extends StatefulWidget {
 
 class _EditorPageState extends State<EditorPage> {
   late final _title = TextEditingController(text: widget.script?.title);
-  late final _link = TextEditingController(text: widget.script?.downloadUrl);
+
+  /// Lokasi file unggahan milik script yang sedang diubah.
+  late final String? _uploaded = uploadedPath(widget.script?.downloadUrl ?? '');
+  late final _link = TextEditingController(text: _uploaded == null ? widget.script?.downloadUrl : null);
+  late _Source _source = _uploaded == null ? _Source.link : _Source.file;
+  PickedFile? _file;
   late final _description = TextEditingController(text: widget.script?.description);
   late ScriptCategory _category = widget.script?.category ?? ScriptCategory.monetloader;
   bool _busy = false;
@@ -33,11 +50,25 @@ class _EditorPageState extends State<EditorPage> {
     super.dispose();
   }
 
+  Future<void> _pick() async {
+    try {
+      final file = await widget.files.pick();
+      if (file != null && mounted) setState(() => _file = file);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      showToast(context, e.code == 'too_large' ? 'File maksimal 50 MB' : 'File tidak bisa dibuka');
+    }
+  }
+
   Future<void> _save() async {
     if (_busy) return;
     final title = _title.text.trim();
     if (title.isEmpty) return showToast(context, 'Judul wajib diisi');
-    if (parseDownloadUrl(_link.text) == null) {
+    final useFile = _source == _Source.file;
+    if (useFile && _file == null && _uploaded == null) {
+      return showToast(context, 'Pilih file dulu');
+    }
+    if (!useFile && parseDownloadUrl(_link.text) == null) {
       return showToast(context, 'Link harus diawali http:// atau https://');
     }
 
@@ -48,9 +79,11 @@ class _EditorPageState extends State<EditorPage> {
           title: title,
           description: _description.text.trim(),
           category: _category,
-          downloadUrl: _link.text.trim(),
+          // Tanpa file baru, tautan file lama dipertahankan.
+          downloadUrl: useFile ? widget.script?.downloadUrl ?? '' : _link.text.trim(),
         ),
         id: widget.script?.id,
+        file: useFile ? _file : null,
       );
       if (!mounted) return;
       showToast(context, 'Tersimpan');
@@ -101,14 +134,39 @@ class _EditorPageState extends State<EditorPage> {
                     onChanged: (c) => setState(() => _category = c),
                   ),
                   const SizedBox(height: 12),
-                  GlassField(
-                    controller: _link,
-                    placeholder: 'Link download',
-                    icon: CupertinoIcons.link,
-                    keyboardType: TextInputType.url,
-                    maxLength: 2000,
-                    textInputAction: TextInputAction.next,
+                  GlassSegments<_Source>(
+                    values: _Source.values,
+                    selected: _source,
+                    labelOf: (s) => s.label,
+                    onChanged: (s) => setState(() => _source = s),
                   ),
+                  const SizedBox(height: 12),
+                  if (_source == _Source.link)
+                    GlassField(
+                      controller: _link,
+                      placeholder: 'Link download',
+                      icon: CupertinoIcons.link,
+                      keyboardType: TextInputType.url,
+                      maxLength: 2000,
+                      textInputAction: TextInputAction.next,
+                    )
+                  else ...[
+                    if (_file != null || _uploaded != null) ...[
+                      Text(
+                        _file != null
+                            ? '${_file!.name} · ${_formatSize(_file!.size)}'
+                            : _uploaded!.split('/').last,
+                        style: mutedStyle,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    GlassButton(
+                      label: _file != null || _uploaded != null ? 'Ganti file' : 'Pilih file',
+                      icon: CupertinoIcons.doc,
+                      onTap: _pick,
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   GlassField(
                     controller: _description,
@@ -128,3 +186,6 @@ class _EditorPageState extends State<EditorPage> {
     );
   }
 }
+
+String _formatSize(int bytes) =>
+    bytes < 1024 * 1024 ? '${(bytes / 1024).ceil()} KB' : '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';

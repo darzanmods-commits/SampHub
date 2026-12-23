@@ -48,12 +48,11 @@ class _ShellState extends State<Shell> {
   /// pengguna memilih "Nanti saja".
   Future<void> _checkForUpdate() async {
     await widget.updates.check();
-    final update = widget.updates.available;
     // Jangan menumpuk pop up atau menyela halaman dan dialog yang sedang terbuka.
-    if (update == null || _showingUpdate || !mounted) return;
+    if (widget.updates.available == null || _showingUpdate || !mounted) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     _showingUpdate = true;
-    await showUpdateSheet(context, update);
+    await showUpdateSheet(context, widget.updates);
     _showingUpdate = false;
   }
 

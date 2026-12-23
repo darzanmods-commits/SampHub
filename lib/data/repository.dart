@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'account.dart';
+import 'device.dart';
 import 'script.dart';
 
 /// Pesan kesalahan yang aman ditampilkan ke pengguna.
@@ -35,6 +38,12 @@ abstract class HubRepository {
 
   Future<void> saveScript(ScriptDraft draft, {String? id});
   Future<void> deleteScript(String id);
+
+  /// Mengunggah file dan mengembalikan tautan unduhannya.
+  Future<String> uploadFile(PickedFile file);
+
+  /// Menghapus file unggahan yang tidak dipakai lagi. Tautan luar diabaikan.
+  Future<void> removeFile(String url);
 }
 
 /// Supabase Auth berbasis email, jadi username dipetakan ke email internal.
@@ -126,6 +135,27 @@ class SupabaseHubRepository implements HubRepository {
     if (rows.isEmpty) throw const HubException('Script tidak bisa dihapus');
   });
 
+  @override
+  Future<String> uploadFile(PickedFile file) => _guard(() async {
+    final bucket = _client.storage.from('scripts');
+    final path = '${DateTime.now().microsecondsSinceEpoch}/${safeFileName(file.name)}';
+    await bucket.upload(
+      path,
+      File(file.path),
+      fileOptions: const FileOptions(contentType: 'application/octet-stream'),
+    );
+    // ?download membuat browser menyimpan file, bukan menampilkannya.
+    return '$uploadPrefix$path?download=';
+  });
+
+  @override
+  Future<void> removeFile(String url) => _guard(() async {
+    final path = uploadedPath(url);
+    if (path == null) return;
+    final used = await _client.from('scripts').select('id').eq('download_url', url).limit(1);
+    if (used.isEmpty) await _client.storage.from('scripts').remove([path]);
+  });
+
   Future<T> _guard<T>(Future<T> Function() run) async {
     try {
       return await run();
@@ -146,6 +176,12 @@ class SupabaseHubRepository implements HubRepository {
         'not_found' => 'Akun tidak ditemukan',
         'forbidden' => 'Akses ditolak',
         _ => e.code == '42501' ? 'Akses ditolak' : 'Server menolak permintaan',
+      });
+    } on StorageException catch (e) {
+      throw HubException(switch (e.statusCode) {
+        '413' => 'File terlalu besar, maksimal 50 MB',
+        '401' || '403' => 'Akses ditolak',
+        _ => 'Gagal mengunggah file',
       });
     } catch (_) {
       throw const HubException('Tidak dapat terhubung ke server');
