@@ -63,7 +63,9 @@ class _EditorPageState extends State<EditorPage> {
     final title = _title.text.trim();
     if (title.isEmpty) return showToast(context, 'Judul wajib diisi');
     final useFile = _source == _Source.file;
-    if (useFile && _file == null && _uploaded == null) return showToast(context, 'Pilih file dulu');
+    if (useFile && _file == null && _uploaded == null) {
+      return showToast(context, 'Pilih file dulu');
+    }
     if (!useFile && parseDownloadUrl(_link.text) == null) {
       return showToast(context, 'Link harus diawali http:// atau https://');
     }
