@@ -41,9 +41,18 @@ jobs:
       - name: Siapkan kunci tanda tangan
         if: env.KEYSTORE_BASE64 != ''
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > android/release.p12
+          fail() { echo "::error::$1"; exit 1; }
+          # Spasi dan baris baru yang ikut tertempel diabaikan.
+          DATA=$(printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]')
+          PASS=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')
+          [ -n "$PASS" ] || fail "Secret KEYSTORE_PASSWORD kosong atau belum ditambahkan."
+          printf '%s' "$DATA" | base64 -d > android/release.p12 2>/dev/null \
+            || fail "KEYSTORE_BASE64 bukan base64 yang utuh (terbaca ${#DATA} karakter). Tempel seluruh isi KEYSTORE_BASE64.txt."
+          openssl pkcs12 -in android/release.p12 -noout -passin env:KEYSTORE_PASSWORD 2>/dev/null \
+            || openssl pkcs12 -in android/release.p12 -noout -passin "pass:$PASS" 2>/dev/null \
+            || fail "Keystore tidak bisa dibuka (KEYSTORE_BASE64 ${#DATA} karakter, password ${#PASS} karakter). Periksa apakah isinya tertukar atau terpotong."
           printf 'storeFile=release.p12\nstorePassword=%s\nkeyAlias=samphub\nkeyPassword=%s\n' \
-            "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > android/key.properties
+            "$PASS" "$PASS" > android/key.properties
 
       - name: Build APK
         run: flutter build apk --release --build-number=${{ github.run_number }}
