@@ -5,9 +5,12 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:samphub/app.dart';
 import 'package:samphub/data/account.dart';
 import 'package:samphub/data/store.dart';
+import 'package:samphub/data/updates.dart';
 
 import '../test/fake_repository.dart';
 
@@ -32,6 +35,7 @@ void main() {
     Account? account,
     String? tapText,
     bool first = false,
+    String? newVersion,
   }) async {
     tester.view.physicalSize = const Size(780, 1688);
     tester.view.devicePixelRatio = 2;
@@ -40,6 +44,15 @@ void main() {
     await tester.pumpWidget(
       SampHubApp(
         store: HubStore(FakeRepository(account: account)),
+        updates: Updates(
+          current: '1.0',
+          client: MockClient((_) async => newVersion == null
+              ? http.Response('', 404)
+              : http.Response(
+                  '{"version":"$newVersion","notes":["Contoh catatan pembaruan","Perbaikan kecil"],'
+                  '"url":"https://github.com/darzanmods-commits/SampHub/releases/download/a/b.apk"}',
+                  200)),
+        ),
         initialTab: tab,
       ),
     );
@@ -77,4 +90,6 @@ void main() {
       first: true,
     ),
   );
+  testWidgets('about', (t) => shoot(t, 'about', tab: 2));
+  testWidgets('update', (t) => shoot(t, 'update', newVersion: '1.1'));
 }

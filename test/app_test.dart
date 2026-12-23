@@ -1,24 +1,47 @@
+import 'dart:convert';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:samphub/app.dart';
 import 'package:samphub/data/account.dart';
 import 'package:samphub/data/script.dart';
 import 'package:samphub/data/store.dart';
+import 'package:samphub/data/updates.dart';
 
 import 'fake_repository.dart';
 
-Future<FakeRepository> pumpApp(WidgetTester tester, {Account? account, int tab = 0}) async {
+Future<FakeRepository> pumpApp(WidgetTester tester, {Account? account, int tab = 0, Updates? updates}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final repository = FakeRepository(account: account);
-  await tester.pumpWidget(SampHubApp(store: HubStore(repository), initialTab: tab));
+  await tester.pumpWidget(
+    SampHubApp(store: HubStore(repository), updates: updates ?? fakeUpdates(), initialTab: tab),
+  );
   await tester.pumpAndSettle();
   return repository;
 }
 
 const _admin = Account('admin', Role.admin);
 const _developer = Account('Ravvion', Role.developer);
+
+/// Tanpa [version], server menjawab belum ada rilis.
+Updates fakeUpdates({String? version, List<String> notes = const []}) => Updates(
+      current: '1.0',
+      client: MockClient((_) async {
+        if (version == null) return http.Response('', 404);
+        return http.Response(
+          jsonEncode({
+            'version': version,
+            'notes': notes,
+            'url': 'https://github.com/darzanmods-commits/SampHub/releases/download/v$version/SampHub.apk',
+          }),
+          200,
+        );
+      }),
+    );
 
 Finder field(String placeholder) =>
     find.byWidgetPredicate((w) => w is CupertinoTextField && w.placeholder == placeholder);
@@ -146,5 +169,37 @@ void main() {
     expect(usernameError('ab'), isNotNull);
     expect(passwordError('12345'), isNotNull);
     expect(passwordError('123456'), isNull);
+  });
+
+  testWidgets('halaman About menampilkan pembuat, versi, dan komunitas', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('About'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ravvion'), findsOneWidget);
+    expect(find.text('Discord'), findsOneWidget);
+    expect(find.text('WhatsApp'), findsOneWidget);
+    expect(find.text('Versi 1.0', skipOffstage: false), findsOneWidget);
+    expect(find.text('Sudah versi terbaru', skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('versi baru memunculkan pop up beserta catatannya', (tester) async {
+    await pumpApp(tester, updates: fakeUpdates(version: '1.1', notes: ['Perbaikan pencarian']));
+    expect(find.text('Pembaruan tersedia'), findsOneWidget);
+    expect(find.text('Perbaikan pencarian'), findsOneWidget);
+    await tester.tap(find.text('Nanti'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pembaruan tersedia'), findsNothing);
+  });
+
+  testWidgets('versi yang sama tidak memunculkan pop up', (tester) async {
+    await pumpApp(tester, updates: fakeUpdates(version: '1.0'));
+    expect(find.text('Pembaruan tersedia'), findsNothing);
+  });
+
+  test('perbandingan versi dan sumber unduhan', () {
+    expect(isNewerVersion('1.10', '1.9'), isTrue);
+    expect(isNewerVersion('1.0', '1.0'), isFalse);
+    expect(isNewerVersion('1.0.1', '1.0'), isTrue);
+    expect(UpdateInfo.tryParse('{"version":"9","notes":[],"url":"https://evil.example/a.apk"}'), isNull);
   });
 }

@@ -4,14 +4,16 @@
 
 Penyimpanan script MonetLoader, CLEO, dan AML untuk GTA SA-MP. Aplikasi Android dengan Flutter, database Supabase.
 
-| Beranda | Detail | Login | Dashboard | Editor | Developer |
-|---|---|---|---|---|---|
-| ![Beranda](docs/screenshots/beranda.png) | ![Detail](docs/screenshots/detail.png) | ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) | ![Editor](docs/screenshots/editor.png) | ![Developer](docs/screenshots/developer.png) |
+| Beranda | Detail | Login | Dashboard | Editor | Developer | About | Update |
+|---|---|---|---|---|---|---|---|
+| ![Beranda](docs/screenshots/beranda.png) | ![Detail](docs/screenshots/detail.png) | ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) | ![Editor](docs/screenshots/editor.png) | ![Developer](docs/screenshots/developer.png) | ![About](docs/screenshots/about.png) | ![Update](docs/screenshots/update.png) |
 
 <sub>Tangkapan layar dibuat oleh pengujian Flutter dengan data contoh.</sub>
 
 ## Fitur
 
+- Halaman About: profil pembuat, versi, Discord, dan WhatsApp
+- Pop up pembaruan di dalam aplikasi
 - Daftar script dengan pencarian dan filter kategori (tanpa login)
 - Judul, deskripsi, link download, salin tautan
 - Login developer dan admin dengan username dan password
@@ -27,8 +29,18 @@ Penyimpanan script MonetLoader, CLEO, dan AML untuk GTA SA-MP. Aplikasi Android 
 
 ## Mendapatkan APK
 
-Setiap push menjalankan workflow **Build APK**. Unduh artifact `SampHub-apk` dari tab **Actions**.
-Untuk membuat rilis: `git tag v1.0.0 && git push origin v1.0.0`.
+Unduh dari halaman **Releases**, atau artifact `SampHub-apk` di tab **Actions** untuk build percobaan.
+
+## Merilis pembaruan
+
+Rilis dibuat otomatis saat perubahan masuk ke `main`.
+
+- Tulis bagian baru di paling atas `CHANGELOG.md` (misalnya `## 1.1`). Itu menjadi nomor versi dan isi pop up.
+- Jika lupa menulisnya padahal aplikasi berubah, angka kedua versi dinaikkan otomatis dan catatan diambil dari pesan commit.
+- Rilis hanya dibuat jika secret tanda tangan tersedia.
+
+Aplikasi memeriksa `update.json` pada rilis terbaru setiap dibuka. Tombol **Update** mengunduh APK baru, lalu pengguna memasangnya.
+Repositori harus tetap publik agar pemeriksaan ini berfungsi.
 
 ### Tanda tangan APK (wajib sebelum dibagikan)
 

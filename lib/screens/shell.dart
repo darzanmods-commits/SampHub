@@ -73,7 +73,7 @@ class _ShellState extends State<Shell> {
                 bottom: media.padding.bottom + 12,
                 child: Center(
                   child: SizedBox(
-                    width: 232,
+                    width: 318,
                     child: _TabBar(selected: _tab, onSelect: _select),
                   ),
                 ),
@@ -94,6 +94,7 @@ class _TabBar extends StatelessWidget {
   static const _items = [
     (CupertinoIcons.square_grid_2x2_fill, 'Beranda'),
     (CupertinoIcons.person_crop_circle_fill, 'Admin'),
+    (CupertinoIcons.info_circle_fill, 'About'),
   ];
 
   @override
@@ -108,11 +109,11 @@ class _TabBar extends StatelessWidget {
             AnimatedAlign(
               duration: const Duration(milliseconds: 360),
               curve: Curves.easeOutBack,
-              alignment: Alignment(selected == 0 ? -1 : 1, 0),
-              child: const FractionallySizedBox(
-                widthFactor: 0.5,
+              alignment: Alignment(-1 + 2 * selected / (_items.length - 1), 0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / _items.length,
                 heightFactor: 1,
-                child: Glass(radius: 28, blur: false, opacity: 1.6, child: SizedBox.expand()),
+                child: const Glass(radius: 28, blur: false, opacity: 1.6, child: SizedBox.expand()),
               ),
             ),
             Row(

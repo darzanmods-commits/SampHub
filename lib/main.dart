@@ -6,6 +6,7 @@ import 'app.dart';
 import 'config.dart';
 import 'data/repository.dart';
 import 'data/store.dart';
+import 'data/updates.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,5 +22,5 @@ Future<void> main() async {
   );
   await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
   final store = HubStore(SupabaseHubRepository(Supabase.instance.client));
-  runApp(SampHubApp(store: store));
+  runApp(SampHubApp(store: store, updates: Updates()));
 }

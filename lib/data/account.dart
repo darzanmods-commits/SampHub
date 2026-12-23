@@ -39,7 +39,7 @@ const passwordMinLength = 6;
 String? usernameError(String value) {
   final valid =
       value.length >= 3 && value.length <= 32 && RegExp(r'^[A-Za-z0-9]+([._][A-Za-z0-9]+)*$').hasMatch(value);
-  return valid ? null : 'Username 3–32 huruf atau angka, boleh titik dan garis bawah';
+  return valid ? null : 'Username 3 sampai 32 huruf atau angka, boleh titik dan garis bawah';
 }
 
 String? passwordError(String value) =>

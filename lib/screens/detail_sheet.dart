@@ -1,11 +1,11 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../data/script.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/glass.dart';
+import '../widgets/links.dart';
 
 Future<void> showScriptDetail(BuildContext context, Script script) {
   return showGlassSheet<void>(
@@ -31,7 +31,7 @@ Future<void> showScriptDetail(BuildContext context, Script script) {
           label: 'Download',
           icon: CupertinoIcons.arrow_down_to_line,
           primary: true,
-          onTap: () => _download(context, script.downloadUrl),
+          onTap: () => openLink(context, script.downloadUrl),
         ),
         const SizedBox(height: 10),
         GlassButton(
@@ -45,17 +45,4 @@ Future<void> showScriptDetail(BuildContext context, Script script) {
       ],
     ),
   );
-}
-
-Future<void> _download(BuildContext context, String link) async {
-  final uri = parseDownloadUrl(link);
-  var opened = false;
-  if (uri != null) {
-    try {
-      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } on PlatformException {
-      opened = false;
-    }
-  }
-  if (!opened && context.mounted) showToast(context, 'Tautan tidak bisa dibuka');
 }
