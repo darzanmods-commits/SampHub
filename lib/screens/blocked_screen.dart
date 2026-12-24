@@ -65,7 +65,11 @@ class _BlockedPopup extends StatelessWidget {
                       ),
                       if (store.deviceId != null) ...[
                         const SizedBox(height: 14),
-                        Text('ID perangkat: ${store.deviceId}', style: captionStyle, textAlign: TextAlign.center),
+                        Text(
+                          'ID perangkat: ${store.deviceId}',
+                          style: captionStyle,
+                          textAlign: TextAlign.center,
+                        ),
                       ],
                       const SizedBox(height: 20),
                       GlassButton(label: 'Coba lagi', onTap: store.refresh),

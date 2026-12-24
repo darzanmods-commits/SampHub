@@ -13,10 +13,7 @@ Future<void> showScriptDetail(BuildContext context, Script script) {
     builder: (context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (script.imageUrl != null) ...[
-          ScriptPreview(script.imageUrl!),
-          const SizedBox(height: 16),
-        ],
+        if (script.imageUrl != null) ...[ScriptPreview(script.imageUrl!), const SizedBox(height: 16)],
         Row(
           children: [
             CategoryTag(script.category),

@@ -143,7 +143,11 @@ class _NewAnnouncementFormState extends State<_NewAnnouncementForm> {
           children: [
             SizedBox(
               width: 100,
-              child: GlassField(controller: _duration, placeholder: 'Durasi', keyboardType: TextInputType.number),
+              child: GlassField(
+                controller: _duration,
+                placeholder: 'Durasi',
+                keyboardType: TextInputType.number,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(

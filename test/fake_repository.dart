@@ -67,10 +67,12 @@ class FakeRepository implements HubRepository {
   final removed = <String>[];
 
   @override
-  Future<String> uploadFile(PickedFile file) async => '${storagePrefix}scripts/1/${safeFileName(file.name)}?download=';
+  Future<String> uploadFile(PickedFile file) async =>
+      '${storagePrefix}scripts/1/${safeFileName(file.name)}?download=';
 
   @override
-  Future<String> uploadImage(PickedFile file) async => '${storagePrefix}previews/1/${safeFileName(file.name)}';
+  Future<String> uploadImage(PickedFile file) async =>
+      '${storagePrefix}previews/1/${safeFileName(file.name)}';
 
   String? blockedReason;
 

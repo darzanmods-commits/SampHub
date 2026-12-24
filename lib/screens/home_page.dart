@@ -125,10 +125,7 @@ class _ScriptCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (script.imageUrl != null) ...[
-              ScriptPreview(script.imageUrl!),
-              const SizedBox(height: 12),
-            ],
+            if (script.imageUrl != null) ...[ScriptPreview(script.imageUrl!), const SizedBox(height: 12)],
             Row(
               children: [
                 CategoryTag(script.category),

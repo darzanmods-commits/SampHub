@@ -171,7 +171,9 @@ class SupabaseHubRepository implements HubRepository {
 
   Future<String> _upload(String bucket, PickedFile file, String type) => _guard(() async {
     final path = '${DateTime.now().microsecondsSinceEpoch}/${safeFileName(file.name)}';
-    await _client.storage.from(bucket).upload(path, File(file.path), fileOptions: FileOptions(contentType: type));
+    await _client.storage
+        .from(bucket)
+        .upload(path, File(file.path), fileOptions: FileOptions(contentType: type));
     return '$storagePrefix$bucket/$path';
   });
 
@@ -185,10 +187,9 @@ class SupabaseHubRepository implements HubRepository {
   });
 
   @override
-  Future<String?> checkIn({required String id, required String model, required String version}) =>
-      _guard(
-        () => _client.rpc<String?>('check_in', params: {'p_device': id, 'p_model': model, 'p_version': version}),
-      );
+  Future<String?> checkIn({required String id, required String model, required String version}) => _guard(
+    () => _client.rpc<String?>('check_in', params: {'p_device': id, 'p_model': model, 'p_version': version}),
+  );
 
   @override
   Future<List<DeviceEntry>> fetchDevices() => _guard(() async {

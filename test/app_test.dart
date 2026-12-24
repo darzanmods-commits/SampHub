@@ -323,7 +323,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kirim'));
     await tester.pumpAndSettle();
-    expect(repository.announcements.single.expiresAt.difference(repository.announcements.single.createdAt).inDays, 3);
+    expect(
+      repository.announcements.single.expiresAt.difference(repository.announcements.single.createdAt).inDays,
+      3,
+    );
     await tester.pump(const Duration(seconds: 3));
 
     await tester.tap(find.text('Beranda'));
