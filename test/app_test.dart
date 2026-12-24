@@ -14,14 +14,19 @@ import 'package:samphub/data/updates.dart';
 
 import 'fake_repository.dart';
 
-Future<FakeRepository> pumpApp(WidgetTester tester, {Account? account, int tab = 0, Updates? updates}) async {
+Future<FakeRepository> pumpApp(
+  WidgetTester tester, {
+  Account? account,
+  int tab = 0,
+  Updates? updates,
+  String? blocked,
+}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  final repository = FakeRepository(account: account);
-  await tester.pumpWidget(
-    SampHubApp(store: HubStore(repository), updates: updates ?? fakeUpdates(), initialTab: tab),
-  );
+  final repository = FakeRepository(account: account)..blockedReason = blocked;
+  final store = HubStore(repository, device: MemoryDevice(id: 'abc123def456'));
+  await tester.pumpWidget(SampHubApp(store: store, updates: updates ?? fakeUpdates(), initialTab: tab));
   await tester.pumpAndSettle();
   return repository;
 }
@@ -53,7 +58,7 @@ class FakeFiles implements DeviceFiles {
   String? installed;
 
   @override
-  Future<PickedFile?> pick() async => null;
+  Future<PickedFile?> pick({bool image = false}) async => null;
 
   @override
   Future<String> updatesDir() async => dir;
@@ -138,7 +143,8 @@ void main() {
     expect(find.text('Tambah script'), findsOneWidget);
     expect(find.text('admin · Admin'), findsOneWidget);
     expect(find.text('budi'), findsNothing);
-    expect(find.text('Script'), findsNothing);
+    expect(find.text('Pengumuman'), findsOneWidget);
+    expect(find.text('Perangkat'), findsNothing);
   });
 
   testWidgets('developer melihat, membuat, dan menghapus admin', (tester) async {
@@ -300,10 +306,66 @@ void main() {
       file: const PickedFile(path: '/tmp/a', name: 'mod saya.cs', size: 10),
     );
     final url = store.scripts.first.downloadUrl;
-    expect(uploadedPath(url), '1/mod_saya.cs');
+    expect(uploadedFile(url), (bucket: 'scripts', path: '1/mod_saya.cs'));
 
     await store.delete('baru');
     expect(repository.removed, [url]);
+  });
+
+  testWidgets('admin mengirim pengumuman yang muncul di inbox', (tester) async {
+    final repository = await pumpApp(tester, account: _admin, tab: 1);
+    await tester.tap(find.text('Pengumuman'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buat pengumuman'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Judul'), 'Server baru');
+    await tester.ensureVisible(find.text('Kirim'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kirim'));
+    await tester.pumpAndSettle();
+    expect(repository.announcements.single.expiresAt.difference(repository.announcements.single.createdAt).inDays, 3);
+    await tester.pump(const Duration(seconds: 3));
+
+    await tester.tap(find.text('Beranda'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Inbox'));
+    await tester.pumpAndSettle();
+    expect(find.text('Server baru'), findsWidgets);
+  });
+
+  testWidgets('perangkat yang diblokir melihat alasan dan bisa dipulihkan', (tester) async {
+    final repository = await pumpApp(tester, blocked: 'Menyebarkan ulang file');
+    expect(find.text('Akses diblokir'), findsOneWidget);
+    expect(find.text('Menyebarkan ulang file'), findsOneWidget);
+
+    repository.blockedReason = null;
+    await tester.tap(find.text('Coba lagi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Akses diblokir'), findsNothing);
+  });
+
+  testWidgets('developer memblokir dan memulihkan perangkat', (tester) async {
+    final repository = await pumpApp(tester, account: _developer, tab: 1);
+    await tester.tap(find.text('Perangkat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Blokir'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Alasan, akan dilihat pengguna'), 'Spam');
+    await tester.ensureVisible(find.text('Blokir').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Blokir').last);
+    await tester.pumpAndSettle();
+    expect(repository.devices.single.reason, 'Spam');
+    await tester.pump(const Duration(seconds: 3));
+
+    await tester.ensureVisible(find.text('Pulihkan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pulihkan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CupertinoDialogAction, 'Pulihkan'));
+    await tester.pumpAndSettle();
+    expect(repository.devices.single.blocked, isFalse);
+    await tester.pump(const Duration(seconds: 3));
   });
 
   test('perbandingan versi dan sumber unduhan', () {

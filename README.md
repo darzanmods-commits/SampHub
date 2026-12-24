@@ -15,7 +15,10 @@ Penyimpanan script MonetLoader, CLEO, dan AML untuk GTA SA-MP. Aplikasi Android 
 - Halaman About: profil pembuat, versi, Discord, dan WhatsApp
 - Pop up pembaruan di dalam aplikasi
 - Daftar script dengan pencarian dan filter kategori (tanpa login)
-- Judul, deskripsi, link download atau file unggahan (maksimal 50 MB), salin tautan
+- Judul, deskripsi, link download atau file unggahan (maksimal 50 MB), foto preview
+- Salin tautan hanya untuk link dari luar
+- Inbox pengumuman dengan durasi, dikelola admin dan developer
+- Developer dapat memblokir dan memulihkan perangkat (ID perangkat, model HP, dan versi aplikasi dicatat)
 - Login developer dan admin dengan username dan password
 - Dashboard: statistik, tambah, ubah, hapus script
 - Ganti username dan password akun sendiri

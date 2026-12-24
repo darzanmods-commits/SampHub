@@ -1,7 +1,10 @@
 package com.darzanmods.samphub
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
@@ -14,10 +17,12 @@ import java.io.File
 
 private const val PICK_FILE = 4101
 
-/** Pemilih file dan pemasang APK untuk lib/data/device.dart. */
+/** Pemilih file, pemasang APK, dan identitas perangkat untuk lib/data/device.dart. */
 class MainActivity : FlutterActivity() {
     private var pending: MethodChannel.Result? = null
     private var maxSize = 0L
+    private var pickingImage = false
+    private val prefs by lazy { getSharedPreferences("samphub", MODE_PRIVATE) }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -25,7 +30,19 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 try {
                     when (call.method) {
-                        "pick" -> pick(call.argument<Number>("maxSize")!!.toLong(), result)
+                        "pick" -> pick(
+                            call.argument<Number>("maxSize")!!.toLong(),
+                            call.argument<Boolean>("image") == true,
+                            result,
+                        )
+                        "device" -> result.success(device())
+                        "read" -> result.success(prefs.getString(call.argument<String>("key"), null))
+                        "write" -> {
+                            prefs.edit()
+                                .putString(call.argument<String>("key"), call.argument<String>("value"))
+                                .apply()
+                            result.success(null)
+                        }
                         "updatesDir" -> result.success(File(cacheDir, "updates").path)
                         "install" -> result.success(install(File(call.argument<String>("path")!!)))
                         else -> result.notImplemented()
@@ -36,14 +53,26 @@ class MainActivity : FlutterActivity() {
             }
     }
 
-    private fun pick(limit: Long, result: MethodChannel.Result) {
+    @SuppressLint("HardwareIds")
+    private fun device(): Map<String, String>? {
+        val id = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: return null
+        val model = if (Build.MODEL.startsWith(Build.MANUFACTURER, ignoreCase = true)) {
+            Build.MODEL
+        } else {
+            "${Build.MANUFACTURER} ${Build.MODEL}"
+        }
+        return mapOf("id" to id, "model" to model)
+    }
+
+    private fun pick(limit: Long, image: Boolean, result: MethodChannel.Result) {
         if (pending != null) return result.success(null)
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("*/*")
+            .setType(if (image) "image/*" else "*/*")
         startActivityForResult(intent, PICK_FILE)
         pending = result
         maxSize = limit
+        pickingImage = image
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -55,7 +84,7 @@ class MainActivity : FlutterActivity() {
         // File bisa besar atau berasal dari cloud, jadi disalin di luar thread UI.
         Thread {
             try {
-                val file = copy(uri)
+                val file = if (pickingImage) copyImage(uri) else copy(uri)
                 runOnUiThread {
                     if (file == null) {
                         result.error("too_large", null, null)
@@ -69,6 +98,28 @@ class MainActivity : FlutterActivity() {
         }.start()
     }
 
+    /** Foto diperkecil ke JPEG maksimal 1280 piksel. Android lama menyalin apa adanya. */
+    private fun copyImage(uri: Uri): File? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return copy(uri)
+        val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, uri)) { decoder, info, _ ->
+            val longest = maxOf(info.size.width, info.size.height)
+            if (longest > 1280) {
+                decoder.setTargetSize(
+                    maxOf(1, info.size.width * 1280 / longest),
+                    maxOf(1, info.size.height * 1280 / longest),
+                )
+            }
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        val dir = File(cacheDir, "upload-image")
+        dir.deleteRecursively()
+        dir.mkdirs()
+        val target = File(dir, "preview.jpg")
+        target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+        bitmap.recycle()
+        return target.takeIf { it.length() <= maxSize }
+    }
+
     /** Menyalin file pilihan ke cache. Null jika melebihi batas ukuran. */
     private fun copy(uri: Uri): File? {
         val name = contentResolver
@@ -77,7 +128,7 @@ class MainActivity : FlutterActivity() {
             ?.substringAfterLast('/')
             ?.takeUnless { it.isBlank() || it == "." || it == ".." }
             ?: "file"
-        val dir = File(cacheDir, "upload")
+        val dir = File(cacheDir, if (pickingImage) "upload-image" else "upload")
         dir.deleteRecursively()
         dir.mkdirs()
         val target = File(dir, name)

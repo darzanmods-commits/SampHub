@@ -72,6 +72,33 @@ class Logo extends StatelessWidget {
   }
 }
 
+/// Foto preview script dari Storage.
+class ScriptPreview extends StatelessWidget {
+  const ScriptPreview(this.url, {super.key});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRSuperellipse(
+      borderRadius: BorderRadius.circular(18),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: Image.network(
+          url,
+          fit: BoxFit.cover,
+          cacheWidth: 1080,
+          semanticLabel: 'Foto preview',
+          errorBuilder: (context, error, stack) => const ColoredBox(
+            color: Color(0x14FFFFFF),
+            child: Icon(CupertinoIcons.photo, color: AppColors.faint),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class CategoryTag extends StatelessWidget {
   const CategoryTag(this.category, {super.key});
 

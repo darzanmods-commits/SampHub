@@ -8,11 +8,15 @@ import '../widgets/common.dart';
 import '../widgets/glass.dart';
 import 'account_sheet.dart';
 import 'admins_section.dart';
+import 'announcements_section.dart';
+import 'devices_section.dart';
 import 'editor_page.dart';
 
 enum _Section {
   scripts('Script'),
-  admins('Admin');
+  announcements('Pengumuman'),
+  admins('Admin'),
+  devices('Perangkat');
 
   const _Section(this.label);
 
@@ -31,12 +35,14 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   _Section _section = _Section.scripts;
   final _admins = GlobalKey<AdminsSectionState>();
+  final _devices = GlobalKey<DevicesSectionState>();
 
   HubStore get store => widget.store;
 
   Future<void> _refresh() async {
     await store.refresh();
     await _admins.currentState?.load();
+    await _devices.currentState?.load();
   }
 
   void _edit(BuildContext context, [Script? script]) {
@@ -71,7 +77,8 @@ class _DashboardPageState extends State<DashboardPage> {
     final scripts = store.scripts;
     final account = store.account;
     if (account == null) return const SizedBox.shrink();
-    final showAdmins = account.isDeveloper && _section == _Section.admins;
+    final sections = account.isDeveloper ? _Section.values : [_Section.scripts, _Section.announcements];
+    final section = sections.contains(_section) ? _section : _Section.scripts;
     return PageScroll(
       onRefresh: _refresh,
       slivers: [
@@ -106,18 +113,22 @@ class _DashboardPageState extends State<DashboardPage> {
                   ),
                 ],
               ),
-              if (account.isDeveloper) ...[
-                const SizedBox(height: 18),
-                GlassSegments<_Section>(
-                  values: _Section.values,
-                  selected: _section,
-                  labelOf: (s) => s.label,
-                  onChanged: (s) => setState(() => _section = s),
-                ),
-              ],
-              if (showAdmins) ...[
+              const SizedBox(height: 18),
+              GlassSegments<_Section>(
+                values: sections,
+                selected: section,
+                labelOf: (s) => s.label,
+                onChanged: (s) => setState(() => _section = s),
+              ),
+              if (section == _Section.announcements) ...[
+                const SizedBox(height: 14),
+                AnnouncementsSection(store: store),
+              ] else if (section == _Section.admins) ...[
                 const SizedBox(height: 14),
                 AdminsSection(key: _admins, repository: store.repository),
+              ] else if (section == _Section.devices) ...[
+                const SizedBox(height: 14),
+                DevicesSection(key: _devices, repository: store.repository),
               ] else ...[
                 const SizedBox(height: 18),
                 Row(

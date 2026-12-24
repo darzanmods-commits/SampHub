@@ -34,7 +34,12 @@ class _ShellState extends State<Shell> {
     super.initState();
     // onShow hanya terpanggil setelah aplikasi benar-benar ditinggalkan,
     // bukan saat panel notifikasi ditarik.
-    _lifecycle = AppLifecycleListener(onShow: _checkForUpdate);
+    _lifecycle = AppLifecycleListener(
+      onShow: () {
+        widget.store.refresh();
+        _checkForUpdate();
+      },
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdate());
   }
 

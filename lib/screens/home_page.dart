@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/glass.dart';
 import 'detail_sheet.dart';
+import 'inbox_sheet.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.store});
@@ -41,11 +42,12 @@ class _HomePageState extends State<HomePage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 12),
-              const Row(
+              Row(
                 children: [
-                  Logo(size: 48),
-                  SizedBox(width: 12),
-                  Text('SampHub', style: titleStyle),
+                  const Logo(size: 48),
+                  const SizedBox(width: 12),
+                  const Expanded(child: Text('SampHub', style: titleStyle)),
+                  InboxButton(store),
                 ],
               ),
               const SizedBox(height: 18),
@@ -123,6 +125,10 @@ class _ScriptCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (script.imageUrl != null) ...[
+              ScriptPreview(script.imageUrl!),
+              const SizedBox(height: 12),
+            ],
             Row(
               children: [
                 CategoryTag(script.category),

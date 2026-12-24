@@ -13,6 +13,10 @@ Future<void> showScriptDetail(BuildContext context, Script script) {
     builder: (context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (script.imageUrl != null) ...[
+          ScriptPreview(script.imageUrl!),
+          const SizedBox(height: 16),
+        ],
         Row(
           children: [
             CategoryTag(script.category),
@@ -33,15 +37,18 @@ Future<void> showScriptDetail(BuildContext context, Script script) {
           primary: true,
           onTap: () => openLink(context, script.downloadUrl),
         ),
-        const SizedBox(height: 10),
-        GlassButton(
-          label: 'Salin tautan',
-          icon: CupertinoIcons.link,
-          onTap: () async {
-            await Clipboard.setData(ClipboardData(text: script.downloadUrl));
-            if (context.mounted) showToast(context, 'Tautan disalin');
-          },
-        ),
+        // Tautan file unggahan tidak disalin, hanya link dari luar.
+        if (uploadedFile(script.downloadUrl) == null) ...[
+          const SizedBox(height: 10),
+          GlassButton(
+            label: 'Salin tautan',
+            icon: CupertinoIcons.link,
+            onTap: () async {
+              await Clipboard.setData(ClipboardData(text: script.downloadUrl));
+              if (context.mounted) showToast(context, 'Tautan disalin');
+            },
+          ),
+        ],
       ],
     ),
   );
