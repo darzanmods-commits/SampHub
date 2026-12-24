@@ -66,10 +66,10 @@ enum _Unit {
   hours('Jam', 1),
   days('Hari', 24);
 
-  const _Unit(this.label, this.hours);
+  const _Unit(this.label, this.inHours);
 
   final String label;
-  final int hours;
+  final int inHours;
 }
 
 class _NewAnnouncementForm extends StatefulWidget {
@@ -101,7 +101,7 @@ class _NewAnnouncementFormState extends State<_NewAnnouncementForm> {
     if (title.isEmpty) {
       return showToast(context, 'Judul wajib diisi');
     }
-    final hours = (int.tryParse(_duration.text.trim()) ?? 0) * _unit.hours;
+    final hours = (int.tryParse(_duration.text.trim()) ?? 0) * _unit.inHours;
     if (hours < 1 || hours > 8760) {
       return showToast(context, 'Durasi 1 jam sampai 365 hari');
     }

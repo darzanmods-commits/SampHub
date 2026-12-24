@@ -108,3 +108,4 @@ jobs:
           supabase db start > /tmp/db.txt 2>&1 || fail /tmp/db.txt
           psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f /tmp/test.sql > /tmp/q.txt 2>&1 || fail /tmp/q.txt
           echo "::notice::Migrasi dan hak akses lolos"
+# ulang
