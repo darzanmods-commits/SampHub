@@ -21,6 +21,7 @@ class Script {
     required this.category,
     required this.downloadUrl,
     required this.createdAt,
+    this.imageUrl,
   });
 
   factory Script.fromJson(Map<String, dynamic> json) => Script(
@@ -30,6 +31,7 @@ class Script {
     category: ScriptCategory.values.byName(json['category'] as String),
     downloadUrl: json['download_url'] as String,
     createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+    imageUrl: json['image_url'] as String?,
   );
 
   final String id;
@@ -38,6 +40,7 @@ class Script {
   final ScriptCategory category;
   final String downloadUrl;
   final DateTime createdAt;
+  final String? imageUrl;
 
   bool matches(String query) {
     final q = query.trim().toLowerCase();
@@ -51,21 +54,29 @@ class ScriptDraft {
     required this.description,
     required this.category,
     required this.downloadUrl,
+    this.imageUrl,
   });
 
   final String title;
   final String description;
   final ScriptCategory category;
   final String downloadUrl;
+  final String? imageUrl;
 
-  ScriptDraft withUrl(String url) =>
-      ScriptDraft(title: title, description: description, category: category, downloadUrl: url);
+  ScriptDraft copyWith({String? downloadUrl, String? imageUrl}) => ScriptDraft(
+    title: title,
+    description: description,
+    category: category,
+    downloadUrl: downloadUrl ?? this.downloadUrl,
+    imageUrl: imageUrl ?? this.imageUrl,
+  );
 
   Map<String, dynamic> toJson() => {
     'title': title,
     'description': description,
     'category': category.name,
     'download_url': downloadUrl,
+    'image_url': imageUrl,
   };
 }
 
@@ -78,14 +89,16 @@ Uri? parseDownloadUrl(String input) {
   return uri.isScheme('http') || uri.isScheme('https') ? uri : null;
 }
 
-/// Awalan URL publik file yang diunggah lewat aplikasi.
-const uploadPrefix = '$supabaseUrl/storage/v1/object/public/scripts/';
+/// Awalan URL publik semua file yang diunggah lewat aplikasi.
+const storagePrefix = '$supabaseUrl/storage/v1/object/public/';
 
-/// Lokasi file di bucket, atau null jika [url] adalah tautan luar.
-String? uploadedPath(String url) {
-  if (!url.startsWith(uploadPrefix)) return null;
-  final path = url.substring(uploadPrefix.length).split('?').first;
-  return path.isEmpty ? null : path;
+/// Bucket dan lokasi file unggahan, atau null jika [url] adalah tautan luar.
+({String bucket, String path})? uploadedFile(String url) {
+  if (!url.startsWith(storagePrefix)) return null;
+  final parts = url.substring(storagePrefix.length).split('?').first.split('/');
+  if (parts.length < 2 || !const ['scripts', 'previews'].contains(parts.first)) return null;
+  final path = parts.skip(1).join('/');
+  return path.isEmpty ? null : (bucket: parts.first, path: path);
 }
 
 /// Nama file yang aman dipakai di Storage.
@@ -99,3 +112,6 @@ String safeFileName(String name) {
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
 String formatDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+
+String formatDateTime(DateTime d) =>
+    '${formatDate(d)} ${d.hour.toString().padLeft(2, '0')}.${d.minute.toString().padLeft(2, '0')}';

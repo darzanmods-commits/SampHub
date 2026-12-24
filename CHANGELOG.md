@@ -2,6 +2,11 @@
 
 Bagian paling atas menjadi versi aplikasi dan isi pop up pembaruan.
 
+## 1.3
+- Foto preview di setiap script
+- Inbox pengumuman dari admin
+- Tombol salin tautan dihilangkan untuk file unggahan
+
 ## 1.2
 - Pembaruan diunduh dan dipasang langsung dari aplikasi
 - Admin bisa mengunggah file script, tidak hanya link

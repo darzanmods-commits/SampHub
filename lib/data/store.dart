@@ -1,23 +1,27 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
 import 'account.dart';
+import 'community.dart';
 import 'device.dart';
 import 'repository.dart';
 import 'script.dart';
+import 'updates.dart';
 
 /// State bersama untuk beranda dan dashboard.
 class HubStore extends ChangeNotifier {
-  HubStore(this.repository) {
+  HubStore(this.repository, {Device? device}) : device = device ?? MemoryDevice() {
     _signedOut = repository.signedOut.listen((_) {
       account = null;
       notifyListeners();
     });
-    refresh();
+    _start();
   }
 
   final HubRepository repository;
+  final Device device;
   late final StreamSubscription<void> _signedOut;
 
   List<Script> scripts = const [];
@@ -25,8 +29,58 @@ class HubStore extends ChangeNotifier {
   String? error;
   Account? account;
 
+  /// Alasan blokir, null jika perangkat boleh memakai aplikasi.
+  String? blockedReason;
+  String? deviceId;
+
+  List<Announcement> announcements = const [];
+
+  /// Waktu pengumuman terbaru yang sudah dibuka pengguna.
+  int _inboxSeen = 0;
+
+  bool get hasUnread => announcements.any((a) => a.createdAt.millisecondsSinceEpoch > _inboxSeen);
+
+  Future<void> _start() async {
+    // Blokir terakhir tetap berlaku walau aplikasi dibuka tanpa internet.
+    blockedReason = await device.read('blocked');
+    _inboxSeen = int.tryParse(await device.read('inbox_seen') ?? '') ?? 0;
+    notifyListeners();
+    await refresh();
+  }
+
+  Future<void> checkIn() async {
+    final info = await device.identity();
+    if (info == null) return;
+    deviceId = info.id;
+    try {
+      blockedReason = await repository.checkIn(id: info.id, model: info.model, version: appVersion);
+      await device.write('blocked', blockedReason);
+      notifyListeners();
+    } on HubException {
+      // Luring: pertahankan status terakhir.
+    }
+  }
+
+  Future<void> refreshAnnouncements() async {
+    try {
+      announcements = await repository.fetchAnnouncements();
+      notifyListeners();
+    } on HubException {
+      // Pertahankan daftar terakhir.
+    }
+  }
+
+  Future<void> markInboxSeen() async {
+    if (!hasUnread) return;
+    _inboxSeen = announcements.map((a) => a.createdAt.millisecondsSinceEpoch).reduce(math.max);
+    notifyListeners();
+    await device.write('inbox_seen', '$_inboxSeen');
+  }
+
   Future<void> refresh() async {
     await refreshAccount();
+    await checkIn();
+    await refreshAnnouncements();
     try {
       scripts = await repository.fetchScripts();
       error = null;
@@ -63,35 +117,46 @@ class HubStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// [file] diunggah dulu dan tautannya menggantikan tautan di [draft].
-  Future<void> save(ScriptDraft draft, {String? id, PickedFile? file}) async {
-    final previous = _urlOf(id);
-    String? uploaded;
-    if (file != null) {
-      uploaded = await repository.uploadFile(file);
-      draft = draft.withUrl(uploaded);
-    }
+  /// [file] dan [image] diunggah dulu, lalu tautannya dipakai menggantikan isi [draft].
+  Future<void> save(ScriptDraft draft, {String? id, PickedFile? file, PickedFile? image}) async {
+    final previous = _scriptOf(id);
+    final uploaded = <String>[];
     try {
+      if (file != null) {
+        uploaded.add(await repository.uploadFile(file));
+        draft = draft.copyWith(downloadUrl: uploaded.last);
+      }
+      if (image != null) {
+        uploaded.add(await repository.uploadImage(image));
+        draft = draft.copyWith(imageUrl: uploaded.last);
+      }
       await repository.saveScript(draft, id: id);
     } on HubException {
-      if (uploaded != null) await _discard(uploaded);
+      for (final url in uploaded) {
+        await _discard(url);
+      }
       rethrow;
     }
-    if (previous != null && previous != draft.downloadUrl) await _discard(previous);
+    if (previous != null) {
+      if (previous.downloadUrl != draft.downloadUrl) await _discard(previous.downloadUrl);
+      if (previous.imageUrl != draft.imageUrl) await _discard(previous.imageUrl);
+    }
     await refresh();
   }
 
   Future<void> delete(String id) async {
-    final url = _urlOf(id);
+    final script = _scriptOf(id);
     await repository.deleteScript(id);
-    if (url != null) await _discard(url);
+    await _discard(script?.downloadUrl);
+    await _discard(script?.imageUrl);
     await refresh();
   }
 
-  String? _urlOf(String? id) => scripts.where((s) => s.id == id).firstOrNull?.downloadUrl;
+  Script? _scriptOf(String? id) => scripts.where((s) => s.id == id).firstOrNull;
 
   /// Gagal membersihkan file lama tidak membatalkan perubahan script.
-  Future<void> _discard(String url) async {
+  Future<void> _discard(String? url) async {
+    if (url == null) return;
     try {
       await repository.removeFile(url);
     } on HubException {

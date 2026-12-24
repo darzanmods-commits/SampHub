@@ -66,6 +66,12 @@ class AboutPage extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               _VersionCard(updates),
+              const SizedBox(height: 12),
+              const Text(
+                'Untuk keamanan, SampHub mencatat ID perangkat, model HP, dan versi aplikasi.',
+                style: captionStyle,
+                textAlign: TextAlign.center,
+              ),
             ],
           ),
         ),

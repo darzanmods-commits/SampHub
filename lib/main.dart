@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'config.dart';
+import 'data/device.dart';
 import 'data/repository.dart';
 import 'data/store.dart';
 import 'data/updates.dart';
@@ -20,7 +21,14 @@ Future<void> main() async {
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
-  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
-  final store = HubStore(SupabaseHubRepository(Supabase.instance.client));
+  const device = AndroidDevice();
+  final identity = await device.identity();
+  await Supabase.initialize(
+    url: supabaseUrl,
+    publishableKey: supabaseKey,
+    // Dipakai server untuk menolak perangkat yang diblokir.
+    headers: {if (identity != null) 'x-device-id': identity.id},
+  );
+  final store = HubStore(SupabaseHubRepository(Supabase.instance.client), device: device);
   runApp(SampHubApp(store: store, updates: Updates()));
 }
