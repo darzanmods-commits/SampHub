@@ -19,10 +19,10 @@ Penyimpanan script MonetLoader, CLEO, dan AML untuk GTA SA-MP. Aplikasi Android 
 - Salin tautan hanya untuk link dari luar
 - Inbox pengumuman dengan durasi, dikelola admin dan developer
 - Developer dapat memblokir dan memulihkan perangkat (ID perangkat, model HP, dan versi aplikasi dicatat)
-- Login developer dan admin dengan username dan password
+- Masuk dengan akun Google; peran developer/admin ditentukan dari email Google
 - Dashboard: statistik, tambah, ubah, hapus script
-- Ganti username dan password akun sendiri
-- Developer: daftar admin beserta password, tambah dan hapus admin
+- Keluar dari akun Google dari tab Admin
+- Developer: daftar admin, tambah admin/developer berdasarkan email Google, dan hapus admin
 
 | Hak akses | Admin | Developer |
 |---|---|---|
