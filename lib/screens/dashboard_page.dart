@@ -57,8 +57,9 @@ class _DashboardPageState extends State<DashboardPage> {
       context,
       title: 'Hapus "${script.title}"?',
       action: 'Hapus',
-    ))
+    )) {
       return;
+    }
     try {
       await store.delete(script.id);
       if (context.mounted) showToast(context, 'Script dihapus');

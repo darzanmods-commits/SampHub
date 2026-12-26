@@ -145,8 +145,9 @@ class Updates extends ChangeNotifier {
     final response = await _client
         .send(http.Request('GET', Uri.parse(info.url)))
         .timeout(patience);
-    if (response.statusCode != 200)
+    if (response.statusCode != 200) {
       throw HttpException('status ${response.statusCode}');
+    }
     final total = response.contentLength ?? 0;
     final part = File('${apk.path}.part');
     final sink = part.openWrite();
