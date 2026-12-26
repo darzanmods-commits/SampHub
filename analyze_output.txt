@@ -24,4 +24,4 @@ Analyzing SampHub...
    info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/widgets/common.dart:322:17 • curly_braces_in_flow_control_structures
    info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/widgets/links.dart:20:5 • curly_braces_in_flow_control_structures
 
-15 issues found. (ran in 6.6s)
+15 issues found. (ran in 7.0s)
