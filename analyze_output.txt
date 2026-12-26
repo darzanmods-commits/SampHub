@@ -24,4 +24,9 @@ Analyzing SampHub...
    info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/widgets/common.dart:322:17 • curly_braces_in_flow_control_structures
    info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/widgets/links.dart:20:5 • curly_braces_in_flow_control_structures
 
-15 issues found. (ran in 5.9s)
+15 issues found. (ran in 7.4s)
+ANALYZE_EXIT:1
+Flutter 3.50.4 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision fd84ba6db8 (7 days ago) • 2026-12-18 15:50:26 -0800
+Engine • hash 6aa67838bbe1e919781ec2a6ce134be17d726f7e (revision 9cd60c2018) (10 days ago) • 2026-12-15 23:03:13.000Z
+Tools • Dart 3.14.4 • DevTools 2.61.0
