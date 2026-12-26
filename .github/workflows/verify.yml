@@ -32,14 +32,16 @@ jobs:
       - run: flutter pub get
       - run: dart format lib test
 
-      # Keluaran dibenamkan ke repo agar bisa ditarik kembali (unduhan artefak diblokir).
-      - name: Diagnostics
-        if: always()
+      # Mengunci dependensi dan menyelaraskan format agar build produksi lolos.
+      - name: Commit lock & format
         run: |
-          flutter analyze > analyze_output.txt 2>&1 || true
-          flutter test > test_output.txt 2>&1 || true
           git config user.email "agent@arena.dev"
           git config user.name "Arena Agent"
-          git add analyze_output.txt test_output.txt
-          git commit -m "ci: diagnostic output" || true
-          git push || true
+          git add pubspec.lock lib test
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: kunci dependensi dan format (v1.4)"
+            git push
+          fi
+
+      - run: flutter analyze
+      - run: flutter test
