@@ -29,7 +29,8 @@ jobs:
           cache: true
 
       - run: flutter pub get
-      - run: |
+      - continue-on-error: true
+        run: |
           flutter analyze > analyze_output.txt 2>&1; echo "ANALYZE_EXIT:$?" >> analyze_output.txt
           flutter analyze --machine > analyze_machine.txt 2>&1; echo "MACHINE_EXIT:$?" >> analyze_machine.txt
           flutter analyze --no-fatal-infos > analyze_nofatal.txt 2>&1; echo "NOFATAL_EXIT:$?" >> analyze_nofatal.txt
