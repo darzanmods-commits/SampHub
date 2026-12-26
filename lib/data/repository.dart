@@ -23,6 +23,9 @@ abstract class HubRepository {
   /// Akun dari sesi tersimpan, atau null. Sesi akun yang sudah dihapus diakhiri.
   Future<Account?> currentAccount();
 
+  /// Berbunyi saat sesi berakhir di luar tombol keluar.
+  Stream<void> get signedOut;
+
   /// Berbunyi saat status autentikasi berubah (masuk atau keluar).
   Stream<bool> get signedIn;
 
@@ -90,7 +93,7 @@ class SupabaseHubRepository implements HubRepository {
   @override
   Future<void> signInWithGoogle() => _guard(
         () => _client.auth.signInWithOAuth(
-          Provider.google,
+          OAuthProvider.google,
           redirectTo: 'com.darzanmods.samphub://login-callback',
         ),
       );

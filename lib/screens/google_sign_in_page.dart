@@ -1,5 +1,4 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/services.dart';
 
 import '../data/repository.dart';
 import '../data/store.dart';
@@ -30,9 +29,13 @@ class _GoogleSignInScreenState extends State<GoogleSignInScreen> {
     try {
       await widget.store.signInWithGoogle();
     } on HubException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) {
+        setState(() => _error = e.message);
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
