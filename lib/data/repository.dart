@@ -23,18 +23,19 @@ abstract class HubRepository {
   /// Akun dari sesi tersimpan, atau null. Sesi akun yang sudah dihapus diakhiri.
   Future<Account?> currentAccount();
 
-  /// Berbunyi saat sesi berakhir di luar tombol keluar.
-  Stream<void> get signedOut;
+  /// Berbunyi saat status autentikasi berubah (masuk atau keluar).
+  Stream<bool> get signedIn;
 
-  Future<Account> signIn(String username, String password);
+  /// True bila ada sesi tersimpan, terlepas dari peran pengguna.
+  Future<bool> isSignedIn();
+
+  /// Membuka halaman masuk Google (OAuth). Sesi tiba lewat tautan balik.
+  Future<void> signInWithGoogle();
   Future<void> signOut();
-
-  /// Ganti username dan, bila [password] diisi, password akun sendiri.
-  Future<void> updateAccount({required String current, required String username, String? password});
 
   // Khusus developer.
   Future<List<AdminEntry>> fetchAdmins();
-  Future<void> createAdmin(String username, String password);
+  Future<void> createAdmin(String email, String role);
   Future<void> deleteAdmin(String id);
 
   Future<void> saveScript(ScriptDraft draft, {String? id});
@@ -63,9 +64,6 @@ abstract class HubRepository {
   Future<void> deleteAnnouncement(String id);
 }
 
-/// Supabase Auth berbasis email, jadi username dipetakan ke email internal.
-const _emailDomain = 'admin.samphub.app';
-
 class SupabaseHubRepository implements HubRepository {
   SupabaseHubRepository(this._client);
 
@@ -80,10 +78,22 @@ class SupabaseHubRepository implements HubRepository {
   @override
   Future<Account?> currentAccount() => _guard(() async {
     if (_client.auth.currentSession == null) return null;
-    final account = await _myAccount();
-    if (account == null) await _client.auth.signOut();
-    return account;
+    return _myAccount();
   });
+
+  @override
+  Stream<bool> get signedIn => _client.auth.onAuthStateChange.map((event) => event.session != null);
+
+  @override
+  Future<bool> isSignedIn() async => _client.auth.currentSession != null;
+
+  @override
+  Future<void> signInWithGoogle() => _guard(
+        () => _client.auth.signInWithOAuth(
+          Provider.google,
+          redirectTo: 'com.darzanmods.samphub://login-callback',
+        ),
+      );
 
   Future<Account?> _myAccount() async {
     final rows = await _client.rpc<List<dynamic>>('my_account');
@@ -97,28 +107,7 @@ class SupabaseHubRepository implements HubRepository {
       _client.auth.onAuthStateChange.where((state) => state.event == AuthChangeEvent.signedOut).map((_) {});
 
   @override
-  Future<Account> signIn(String username, String password) => _guard(() async {
-    final email = '${username.trim().toLowerCase()}@$_emailDomain';
-    await _client.auth.signInWithPassword(email: email, password: password);
-    final account = await _myAccount();
-    if (account == null) {
-      await _client.auth.signOut();
-      throw const HubException('Akun tidak memiliki akses');
-    }
-    return account;
-  });
-
-  @override
   Future<void> signOut() => _guard(() => _client.auth.signOut());
-
-  @override
-  Future<void> updateAccount({required String current, required String username, String? password}) =>
-      _guard(() async {
-        await _client.rpc<void>(
-          'change_my_account',
-          params: {'p_current': current, 'p_username': username, 'p_password': password},
-        );
-      });
 
   @override
   Future<List<AdminEntry>> fetchAdmins() => _guard(() async {
@@ -127,8 +116,8 @@ class SupabaseHubRepository implements HubRepository {
   });
 
   @override
-  Future<void> createAdmin(String username, String password) => _guard(() async {
-    await _client.rpc<void>('create_admin', params: {'p_username': username, 'p_password': password});
+  Future<void> createAdmin(String email, String role) => _guard(() async {
+    await _client.rpc<void>('create_admin_by_email', params: {'p_email': email, 'p_role': role});
   });
 
   @override

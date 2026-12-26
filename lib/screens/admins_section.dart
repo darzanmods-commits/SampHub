@@ -84,68 +84,37 @@ class AdminsSectionState extends State<AdminsSection> {
   }
 }
 
-class _AdminCard extends StatefulWidget {
+class _AdminCard extends StatelessWidget {
   const _AdminCard(this.admin, {required this.onDelete});
 
   final AdminEntry admin;
   final VoidCallback onDelete;
 
   @override
-  State<_AdminCard> createState() => _AdminCardState();
-}
-
-class _AdminCardState extends State<_AdminCard> {
-  bool _visible = false;
-
-  Widget _button(IconData icon, String label, VoidCallback onPressed, {Color? color}) {
-    return CupertinoButton(
-      padding: const EdgeInsets.all(9),
-      minimumSize: Size.zero,
-      onPressed: onPressed,
-      child: Icon(icon, size: 20, color: color, semanticLabel: label),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final password = widget.admin.password;
-    return Glass(
-      blur: false,
-      radius: 22,
-      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(widget.admin.username, style: strongStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 4),
-                Text(
-                  password == null ? 'Password tidak diketahui' : (_visible ? password : '••••••••'),
-                  style: mutedStyle,
-                ),
-              ],
-            ),
+  Widget build(BuildContext context) => Glass(
+    blur: false,
+    radius: 22,
+    padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(admin.username, style: strongStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+              const SizedBox(height: 4),
+              const Text('Masuk dengan Google', style: mutedStyle),
+            ],
           ),
-          if (password != null) ...[
-            _button(
-              _visible ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
-              _visible ? 'Sembunyikan password' : 'Tampilkan password',
-              () => setState(() => _visible = !_visible),
-            ),
-            _button(CupertinoIcons.doc_on_doc, 'Salin akun', () async {
-              await Clipboard.setData(
-                ClipboardData(text: 'Username: ${widget.admin.username}\nPassword: $password'),
-              );
-              if (context.mounted) showToast(context, 'Akun disalin');
-            }),
-          ],
-          _button(CupertinoIcons.trash, 'Hapus', widget.onDelete, color: AppColors.danger),
-        ],
-      ),
-    );
-  }
+        ),
+        CupertinoButton(
+          padding: const EdgeInsets.all(10),
+          onPressed: onDelete,
+          child: const Icon(CupertinoIcons.trash, size: 20, color: AppColors.danger, semanticLabel: 'Hapus'),
+        ),
+      ],
+    ),
+  );
 }
 
 class _NewAdminForm extends StatefulWidget {
@@ -158,25 +127,24 @@ class _NewAdminForm extends StatefulWidget {
 }
 
 class _NewAdminFormState extends State<_NewAdminForm> {
-  final _username = TextEditingController();
-  final _password = TextEditingController();
+  final _email = TextEditingController();
+  Role _role = Role.admin;
   bool _busy = false;
 
   @override
   void dispose() {
-    _username.dispose();
-    _password.dispose();
+    _email.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
-    final username = _username.text.trim();
-    final error = usernameError(username) ?? passwordError(_password.text);
-    if (error != null) return showToast(context, error);
-
+    final email = _email.text.trim();
+    if (!email.contains('@') || !email.contains('.')) {
+      return showToast(context, 'Masukkan email Google yang valid');
+    }
     setState(() => _busy = true);
     try {
-      await widget.repository.createAdmin(username, _password.text);
+      await widget.repository.createAdmin(email, _role.name);
       if (!mounted) return;
       showToast(context, 'Admin dibuat');
       Navigator.pop(context, true);
@@ -188,18 +156,28 @@ class _NewAdminFormState extends State<_NewAdminForm> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text('Admin baru', style: headingStyle),
-        const SizedBox(height: 16),
-        GlassField(controller: _username, placeholder: 'Username', icon: CupertinoIcons.person),
-        const SizedBox(height: 10),
-        GlassField(controller: _password, placeholder: 'Password', icon: CupertinoIcons.lock),
-        const SizedBox(height: 18),
-        GlassButton(label: 'Buat akun', primary: true, busy: _busy, onTap: _save),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Text('Admin baru', style: headingStyle),
+      const SizedBox(height: 16),
+      GlassField(
+        controller: _email,
+        placeholder: 'Email Google',
+        icon: CupertinoIcons.mail,
+        keyboardType: TextInputType.emailAddress,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _save(),
+      ),
+      const SizedBox(height: 12),
+      GlassSegments<Role>(
+        values: Role.values,
+        selected: _role,
+        labelOf: (r) => r.label,
+        onChanged: (r) => setState(() => _role = r),
+      ),
+      const SizedBox(height: 18),
+      GlassButton(label: 'Buat admin', primary: true, busy: _busy, onTap: _save),
+    ],
+  );
 }

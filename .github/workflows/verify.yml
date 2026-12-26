@@ -1,0 +1,46 @@
+name: Verify
+
+# Alur sementara untuk memverifikasi format, analisis, dan pengujian v1.4.
+# Dihapus setelah penguncian dependensi (pubspec.lock) diperbarui.
+on:
+  push:
+    branches: ['arena/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: dart format lib test
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: formatted-sources
+          path: |
+            lib
+            test
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: lockfile
+          path: pubspec.lock
+
+      - run: flutter analyze
+      - run: flutter test

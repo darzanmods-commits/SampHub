@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'device.dart';
 
 /// Diisi workflow build lewat --dart-define.
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.3');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.4');
 
 const _releases = 'https://github.com/darzanmods-commits/SampHub/releases';
 

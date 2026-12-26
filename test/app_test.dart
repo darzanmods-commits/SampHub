@@ -20,6 +20,7 @@ Future<FakeRepository> pumpApp(
   int tab = 0,
   Updates? updates,
   String? blocked,
+  bool signedIn = true,
 }) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
@@ -28,6 +29,10 @@ Future<FakeRepository> pumpApp(
   final store = HubStore(repository, device: MemoryDevice(id: 'abc123def456'));
   await tester.pumpWidget(SampHubApp(store: store, updates: updates ?? fakeUpdates(), initialTab: tab));
   await tester.pumpAndSettle();
+  if (signedIn) {
+    await store.signInWithGoogle();
+    await tester.pumpAndSettle();
+  }
   return repository;
 }
 
@@ -108,18 +113,16 @@ void main() {
     expect(find.text('Salin tautan'), findsOneWidget);
   });
 
-  testWidgets('login salah ditolak, login benar membuka dashboard', (tester) async {
-    await pumpApp(tester, tab: 1);
-    await tester.enterText(field('Username'), 'admin');
-    await tester.enterText(field('Password'), 'salah');
-    await tester.tap(find.text('Masuk'));
-    await tester.pumpAndSettle();
-    expect(find.text('Username atau password salah'), findsOneWidget);
+  testWidgets('layar masuk Google tampil sebelum login', (tester) async {
+    await pumpApp(tester, signedIn: false);
+    expect(find.text('Masuk dengan Google'), findsOneWidget);
+    expect(find.text('Dashboard'), findsNothing);
+  });
 
-    await tester.enterText(field('Password'), 'rahasia123');
-    await tester.tap(find.text('Masuk'));
-    await tester.pumpAndSettle();
+  testWidgets('login Google membuka dashboard untuk admin', (tester) async {
+    final repository = await pumpApp(tester, account: _admin);
     expect(find.text('Dashboard'), findsOneWidget);
+    expect(repository.account!.username, 'admin');
   });
 
   testWidgets('admin menambah script', (tester) async {
@@ -153,41 +156,20 @@ void main() {
     await tester.tap(find.text('Admin').first);
     await tester.pumpAndSettle();
     expect(find.text('budi'), findsOneWidget);
-    expect(find.text('contoh123'), findsNothing);
-    await tester.tap(find.bySemanticsLabel('Tampilkan password').first);
-    await tester.pumpAndSettle();
-    expect(find.text('contoh123'), findsOneWidget);
-
     await tester.tap(find.text('Tambah admin'));
     await tester.pumpAndSettle();
-    await tester.enterText(field('Username'), 'Joko');
-    await tester.enterText(field('Password'), 'joko.123');
-    await tester.tap(find.text('Buat akun'));
+    await tester.enterText(field('Email Google'), 'joko@gmail.com');
+    await tester.tap(find.text('Buat admin'));
     await tester.pumpAndSettle();
-    expect(repository.admins.first.username, 'Joko');
-    expect(find.text('Joko'), findsOneWidget);
+    expect(repository.admins.first.username, 'joko@gmail.com');
+    expect(find.text('joko@gmail.com'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
 
     await tester.tap(find.bySemanticsLabel('Hapus').first);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CupertinoDialogAction, 'Hapus'));
     await tester.pumpAndSettle();
-    expect(repository.admins.map((a) => a.username), isNot(contains('Joko')));
-    await tester.pump(const Duration(seconds: 3));
-  });
-
-  testWidgets('akun bisa mengganti username sendiri', (tester) async {
-    final repository = await pumpApp(tester, account: _admin, tab: 1);
-    await tester.tap(find.bySemanticsLabel('Akun saya'));
-    await tester.pumpAndSettle();
-    await tester.enterText(field('Username'), 'admin.baru');
-    await tester.enterText(field('Password saat ini'), 'rahasia123');
-    await tester.ensureVisible(find.text('Simpan'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Simpan'));
-    await tester.pumpAndSettle();
-    expect(repository.account!.username, 'admin.baru');
-    expect(find.text('admin.baru · Admin'), findsOneWidget);
+    expect(repository.admins.map((a) => a.username), isNot(contains('joko@gmail.com')));
     await tester.pump(const Duration(seconds: 3));
   });
 

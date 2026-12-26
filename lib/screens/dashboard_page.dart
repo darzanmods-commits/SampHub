@@ -6,7 +6,6 @@ import '../data/store.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/glass.dart';
-import 'account_sheet.dart';
 import 'admins_section.dart';
 import 'announcements_section.dart';
 import 'devices_section.dart';
@@ -100,12 +99,6 @@ class _DashboardPageState extends State<DashboardPage> {
                       ],
                     ),
                   ),
-                  GlassIconButton(
-                    icon: CupertinoIcons.person_crop_circle,
-                    label: 'Akun saya',
-                    onTap: () => showAccountSheet(context, store),
-                  ),
-                  const SizedBox(width: 8),
                   GlassIconButton(
                     icon: CupertinoIcons.square_arrow_right,
                     label: 'Keluar',

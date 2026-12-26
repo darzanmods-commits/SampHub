@@ -17,17 +17,24 @@ class HubStore extends ChangeNotifier {
       account = null;
       notifyListeners();
     });
+    _signedInSub = repository.signedIn.listen((_) {
+      refreshAccount();
+    });
     _start();
   }
 
   final HubRepository repository;
   final Device device;
   late final StreamSubscription<void> _signedOut;
+  late final StreamSubscription<void> _signedInSub;
 
   List<Script> scripts = const [];
   bool loading = true;
   String? error;
   Account? account;
+
+  /// True setelah pengguna masuk dengan Google.
+  bool signedIn = false;
 
   /// Alasan blokir, null jika perangkat boleh memakai aplikasi.
   String? blockedReason;
@@ -93,27 +100,23 @@ class HubStore extends ChangeNotifier {
 
   Future<void> refreshAccount() async {
     try {
-      account = await repository.currentAccount();
+      signedIn = await repository.isSignedIn();
+      account = signedIn ? await repository.currentAccount() : null;
       notifyListeners();
     } on HubException {
       // Sedang luring: pertahankan akun yang ada.
     }
   }
 
-  Future<void> signIn(String username, String password) async {
-    account = await repository.signIn(username, password);
+  Future<void> signInWithGoogle() async {
+    await repository.signInWithGoogle();
     notifyListeners();
   }
 
   Future<void> signOut() async {
     await repository.signOut();
     account = null;
-    notifyListeners();
-  }
-
-  Future<void> updateAccount({required String current, required String username, String? password}) async {
-    await repository.updateAccount(current: current, username: username, password: password);
-    account = Account(username, account!.role);
+    signedIn = false;
     notifyListeners();
   }
 
@@ -167,6 +170,7 @@ class HubStore extends ChangeNotifier {
   @override
   void dispose() {
     _signedOut.cancel();
+    _signedInSub.cancel();
     super.dispose();
   }
 }

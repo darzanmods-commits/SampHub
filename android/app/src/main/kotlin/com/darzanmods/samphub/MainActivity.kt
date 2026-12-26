@@ -75,6 +75,12 @@ class MainActivity : FlutterActivity() {
         pickingImage = image
     }
 
+    /** Membarui intent agar tautan balik login Google (cold/warm start) terbaca. */
+    override fun onNewIntent(intent: Intent) {
+        setIntent(intent)
+        super.onNewIntent(intent)
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode != PICK_FILE) return super.onActivityResult(requestCode, resultCode, data)
         val result = pending ?: return

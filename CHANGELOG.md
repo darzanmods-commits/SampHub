@@ -2,6 +2,11 @@
 
 Bagian paling atas menjadi versi aplikasi dan isi pop up pembaruan.
 
+## 1.4
+- Masuk dengan akun Google, username dan password dihapus
+- Semua pengguna wajib login sebelum melihat script
+- Admin dan developer diatur lewat email Google
+
 ## 1.3
 - Foto preview di setiap script
 - Inbox pengumuman dari admin

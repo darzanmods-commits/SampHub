@@ -8,7 +8,6 @@ import '../widgets/glass.dart';
 import 'about_page.dart';
 import 'dashboard_page.dart';
 import 'home_page.dart';
-import 'login_page.dart';
 import 'update_sheet.dart';
 
 /// Kerangka utama dengan tab bar kaca mengambang.
@@ -24,7 +23,7 @@ class Shell extends StatefulWidget {
 }
 
 class _ShellState extends State<Shell> {
-  late int _tab = widget.initialTab;
+  late int _tab = widget.initialTab.clamp(0, 2);
 
   late final AppLifecycleListener _lifecycle;
   bool _showingUpdate = false;
@@ -70,6 +69,18 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom > 0;
+    final isAdmin = widget.store.account != null;
+    final items = <(IconData, String)>[
+      (CupertinoIcons.square_grid_2x2_fill, 'Beranda'),
+      if (isAdmin) (CupertinoIcons.person_crop_circle_fill, 'Admin'),
+      (CupertinoIcons.info_circle_fill, 'About'),
+    ];
+    final pages = <Widget>[
+      HomePage(store: widget.store),
+      if (isAdmin) DashboardPage(store: widget.store),
+      AboutPage(updates: widget.updates),
+    ];
+    final tab = _tab.clamp(0, items.length - 1);
     return CupertinoPageScaffold(
       child: AppBackground(
         child: Stack(
@@ -77,15 +88,9 @@ class _ShellState extends State<Shell> {
             ListenableBuilder(
               listenable: widget.store,
               builder: (context, _) => IndexedStack(
-                index: _tab,
+                index: tab,
                 sizing: StackFit.expand,
-                children: [
-                  HomePage(store: widget.store),
-                  widget.store.account == null
-                      ? LoginPage(store: widget.store)
-                      : DashboardPage(store: widget.store),
-                  AboutPage(updates: widget.updates),
-                ],
+                children: pages,
               ),
             ),
             if (!keyboard)
@@ -96,7 +101,7 @@ class _ShellState extends State<Shell> {
                 child: Center(
                   child: SizedBox(
                     width: 318,
-                    child: _TabBar(selected: _tab, onSelect: _select),
+                    child: _TabBar(items: items, selected: tab, onSelect: _select),
                   ),
                 ),
               ),
@@ -108,19 +113,16 @@ class _ShellState extends State<Shell> {
 }
 
 class _TabBar extends StatelessWidget {
-  const _TabBar({required this.selected, required this.onSelect});
+  const _TabBar({required this.items, required this.selected, required this.onSelect});
 
+  final List<(IconData, String)> items;
   final int selected;
   final ValueChanged<int> onSelect;
 
-  static const _items = [
-    (CupertinoIcons.square_grid_2x2_fill, 'Beranda'),
-    (CupertinoIcons.person_crop_circle_fill, 'Admin'),
-    (CupertinoIcons.info_circle_fill, 'About'),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final last = items.length - 1;
+    final alignment = last == 0 ? 0.0 : -1.0 + 2 * selected / last;
     return Glass(
       radius: 34,
       padding: const EdgeInsets.all(5),
@@ -131,9 +133,9 @@ class _TabBar extends StatelessWidget {
             AnimatedAlign(
               duration: const Duration(milliseconds: 360),
               curve: Curves.easeOutBack,
-              alignment: Alignment(-1 + 2 * selected / (_items.length - 1), 0),
+              alignment: Alignment(alignment, 0),
               child: FractionallySizedBox(
-                widthFactor: 1 / _items.length,
+                widthFactor: 1 / items.length,
                 heightFactor: 1,
                 child: const Glass(radius: 28, blur: false, opacity: 1.6, child: SizedBox.expand()),
               ),
@@ -141,7 +143,7 @@ class _TabBar extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (index, item) in _items.indexed)
+                for (final (index, item) in items.indexed)
                   Expanded(
                     child: Semantics(
                       selected: index == selected,

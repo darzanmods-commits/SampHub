@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:samphub/data/account.dart';
 import 'package:samphub/data/community.dart';
 import 'package:samphub/data/device.dart';
@@ -10,40 +12,47 @@ class FakeRepository implements HubRepository {
   List<Script> scripts;
   Account? account;
   List<AdminEntry> admins = const [
-    AdminEntry(id: 'a1', username: 'budi', password: 'contoh123'),
-    AdminEntry(id: 'a2', username: 'sari.mod', password: 'contoh456'),
+    AdminEntry(id: 'a1', username: 'budi', password: null),
+    AdminEntry(id: 'a2', username: 'sari.mod', password: null),
   ];
+
+  final _signedInCtl = StreamController<bool>.broadcast();
+  bool _signedIn = false;
+
+  @override
+  Stream<bool> get signedIn => _signedInCtl.stream;
+
+  @override
+  Future<bool> isSignedIn() async => _signedIn;
 
   @override
   Stream<void> get signedOut => const Stream.empty();
 
   @override
-  Future<Account?> currentAccount() async => account;
+  Future<Account?> currentAccount() async => _signedIn ? account : null;
 
   @override
   Future<List<Script>> fetchScripts() async => List.of(scripts);
 
   @override
-  Future<Account> signIn(String username, String password) async {
-    if (password != 'rahasia123') throw const HubException('Username atau password salah');
-    return account = Account(username, Role.admin);
+  Future<void> signInWithGoogle() async {
+    _signedIn = true;
+    _signedInCtl.add(true);
   }
 
   @override
-  Future<void> signOut() async => account = null;
-
-  @override
-  Future<void> updateAccount({required String current, required String username, String? password}) async {
-    if (current != 'rahasia123') throw const HubException('Password saat ini salah');
-    account = Account(username, account!.role);
+  Future<void> signOut() async {
+    _signedIn = false;
+    _signedInCtl.add(false);
+    account = null;
   }
 
   @override
   Future<List<AdminEntry>> fetchAdmins() async => List.of(admins);
 
   @override
-  Future<void> createAdmin(String username, String password) async =>
-      admins = [AdminEntry(id: username, username: username, password: password), ...admins];
+  Future<void> createAdmin(String email, String role) async =>
+      admins = [AdminEntry(id: email, username: email, password: null), ...admins];
 
   @override
   Future<void> deleteAdmin(String id) async => admins = admins.where((a) => a.id != id).toList();
@@ -77,8 +86,7 @@ class FakeRepository implements HubRepository {
   String? blockedReason;
 
   @override
-  Future<String?> checkIn({required String id, required String model, required String version}) async =>
-      blockedReason;
+  Future<String?> checkIn({required String id, required String model, required String version}) async => blockedReason;
 
   List<DeviceEntry> devices = [
     DeviceEntry(id: 'abc123def456', model: 'Xiaomi 13', appVersion: '1.3', lastSeen: DateTime(2026, 12, 23)),
