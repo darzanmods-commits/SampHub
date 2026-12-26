@@ -31,10 +31,12 @@ jobs:
       - run: flutter pub get
       - continue-on-error: true
         run: |
+          set +e
           flutter analyze > analyze_output.txt 2>&1; echo "ANALYZE_EXIT:$?" >> analyze_output.txt
           flutter analyze --machine > analyze_machine.txt 2>&1; echo "MACHINE_EXIT:$?" >> analyze_machine.txt
           flutter analyze --no-fatal-infos > analyze_nofatal.txt 2>&1; echo "NOFATAL_EXIT:$?" >> analyze_nofatal.txt
-          flutter --version >> analyze_output.txt 2>&1 || true
+          flutter --version >> analyze_output.txt 2>&1
+          set -e
 
       - name: Diagnostics
         continue-on-error: true
