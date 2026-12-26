@@ -19,8 +19,9 @@ class AnnouncementsSection extends StatelessWidget {
       context,
       title: 'Hapus "${item.title}"?',
       action: 'Hapus',
-    ))
+    )) {
       return;
+    }
     try {
       await store.repository.deleteAnnouncement(item.id);
       if (context.mounted) showToast(context, 'Pengumuman dihapus');

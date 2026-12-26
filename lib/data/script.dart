@@ -98,8 +98,9 @@ const storagePrefix = '$supabaseUrl/storage/v1/object/public/';
 ({String bucket, String path})? uploadedFile(String url) {
   if (!url.startsWith(storagePrefix)) return null;
   final parts = url.substring(storagePrefix.length).split('?').first.split('/');
-  if (parts.length < 2 || !const ['scripts', 'previews'].contains(parts.first))
+  if (parts.length < 2 || !const ['scripts', 'previews'].contains(parts.first)) {
     return null;
+  }
   final path = parts.skip(1).join('/');
   return path.isEmpty ? null : (bucket: parts.first, path: path);
 }

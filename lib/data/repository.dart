@@ -207,8 +207,9 @@ class SupabaseHubRepository implements HubRepository {
         .select('id')
         .eq(column, url)
         .limit(1);
-    if (used.isEmpty)
+    if (used.isEmpty) {
       await _client.storage.from(file.bucket).remove([file.path]);
+    }
   });
 
   @override

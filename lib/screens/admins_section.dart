@@ -52,8 +52,9 @@ class AdminsSectionState extends State<AdminsSection> {
       context,
       title: 'Hapus admin "${admin.username}"?',
       action: 'Hapus',
-    ))
+    )) {
       return;
+    }
     try {
       await widget.repository.deleteAdmin(admin.id);
       if (mounted) showToast(context, 'Admin dihapus');

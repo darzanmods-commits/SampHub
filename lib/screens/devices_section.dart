@@ -61,8 +61,9 @@ class DevicesSectionState extends State<DevicesSection> {
       context,
       title: 'Pulihkan akses perangkat ini?',
       action: 'Pulihkan',
-    ))
+    )) {
       return;
+    }
     try {
       await widget.repository.setDeviceBlock(device.id, null);
       if (mounted) showToast(context, 'Akses dipulihkan');

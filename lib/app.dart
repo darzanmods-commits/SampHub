@@ -48,10 +48,12 @@ class _Entry extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
     builder: (context, _) {
-      if (store.signedIn)
+      if (store.signedIn) {
         return Shell(store: store, updates: updates, initialTab: initialTab);
-      if (store.loading)
+      }
+      if (store.loading) {
         return const Center(child: CupertinoActivityIndicator(radius: 16));
+      }
       return GoogleSignInScreen(store: store);
     },
   );

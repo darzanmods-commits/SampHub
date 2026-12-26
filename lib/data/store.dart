@@ -154,10 +154,12 @@ class HubStore extends ChangeNotifier {
       rethrow;
     }
     if (previous != null) {
-      if (previous.downloadUrl != draft.downloadUrl)
+      if (previous.downloadUrl != draft.downloadUrl) {
         await _discard(previous.downloadUrl);
-      if (previous.imageUrl != draft.imageUrl)
+      }
+      if (previous.imageUrl != draft.imageUrl) {
         await _discard(previous.imageUrl);
+      }
     }
     await refresh();
   }

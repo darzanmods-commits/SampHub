@@ -318,8 +318,9 @@ class _PageScrollState extends State<PageScroll> {
           child: NotificationListener<ScrollNotification>(
             onNotification: (n) {
               final scrolled = n.metrics.pixels > 4;
-              if (n.depth == 0 && scrolled != _scrolled)
+              if (n.depth == 0 && scrolled != _scrolled) {
                 setState(() => _scrolled = scrolled);
+              }
               return false;
             },
             child: CustomScrollView(

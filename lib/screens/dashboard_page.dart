@@ -68,8 +68,9 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   Future<void> _signOut(BuildContext context) async {
-    if (!await confirm(context, title: 'Keluar dari akun?', action: 'Keluar'))
+    if (!await confirm(context, title: 'Keluar dari akun?', action: 'Keluar')) {
       return;
+    }
     try {
       await store.signOut();
     } on HubException catch (e) {

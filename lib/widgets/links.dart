@@ -16,6 +16,7 @@ Future<void> openLink(BuildContext context, String link) async {
       opened = false;
     }
   }
-  if (!opened && context.mounted)
+  if (!opened && context.mounted) {
     showToast(context, 'Tautan tidak bisa dibuka');
+  }
 }

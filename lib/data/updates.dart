@@ -165,8 +165,9 @@ class Updates extends ChangeNotifier {
     } finally {
       await sink.close();
     }
-    if (total > 0 && received != total)
+    if (total > 0 && received != total) {
       throw const HttpException('unduhan tidak lengkap');
+    }
     await part.rename(apk.path);
   }
 
