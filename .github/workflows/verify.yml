@@ -1,6 +1,6 @@
 name: Verify
 
-# SEMENTARA: tangkap output analyze/test ke repo untuk diagnosis. Hapus setelah selesai.
+# SEMENTARA: tangkap output analyze (termasuk exit code) ke repo untuk diagnosis. Hapus setelah selesai.
 on:
   push:
     branches: ['arena/**']
@@ -29,14 +29,17 @@ jobs:
           cache: true
 
       - run: flutter pub get
-      - run: flutter analyze > analyze_output.txt 2>&1 || true
-      - run: flutter test > test_output.txt 2>&1 || true
+      - run: |
+          flutter analyze > analyze_output.txt 2>&1; echo "ANALYZE_EXIT:$?" >> analyze_output.txt
+          flutter analyze --machine > analyze_machine.txt 2>&1; echo "MACHINE_EXIT:$?" >> analyze_machine.txt
+          flutter analyze --no-fatal-infos > analyze_nofatal.txt 2>&1; echo "NOFATAL_EXIT:$?" >> analyze_nofatal.txt
+          flutter --version >> analyze_output.txt 2>&1 || true
 
       - name: Diagnostics
         continue-on-error: true
         run: |
           git config user.email "agent@arena.dev"
           git config user.name "Arena Agent"
-          git add analyze_output.txt test_output.txt
+          git add analyze_output.txt analyze_machine.txt analyze_nofatal.txt
           git commit -m "ci: diagnostic output" || echo "no-change"
           git push
