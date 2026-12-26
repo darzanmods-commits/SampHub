@@ -31,7 +31,11 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final store = widget.store;
     final items = store.scripts
-        .where((s) => (_category == null || s.category == _category) && s.matches(_search.text))
+        .where(
+          (s) =>
+              (_category == null || s.category == _category) &&
+              s.matches(_search.text),
+        )
         .toList();
 
     return PageScroll(
@@ -82,15 +86,26 @@ class _HomePageState extends State<HomePage> {
         ),
         if (store.loading)
           const SliverContent(
-            child: Padding(padding: EdgeInsets.all(48), child: CupertinoActivityIndicator(radius: 14)),
+            child: Padding(
+              padding: EdgeInsets.all(48),
+              child: CupertinoActivityIndicator(radius: 14),
+            ),
           )
         else if (store.error != null && store.scripts.isEmpty)
           SliverContent(
-            child: EmptyState(message: store.error!, action: 'Coba lagi', onAction: store.refresh),
+            child: EmptyState(
+              message: store.error!,
+              action: 'Coba lagi',
+              onAction: store.refresh,
+            ),
           )
         else if (items.isEmpty)
           SliverContent(
-            child: EmptyState(message: store.scripts.isEmpty ? 'Belum ada script' : 'Tidak ditemukan'),
+            child: EmptyState(
+              message: store.scripts.isEmpty
+                  ? 'Belum ada script'
+                  : 'Tidak ditemukan',
+            ),
           )
         else
           SliverList.builder(
@@ -125,7 +140,10 @@ class _ScriptCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (script.imageUrl != null) ...[ScriptPreview(script.imageUrl!), const SizedBox(height: 12)],
+            if (script.imageUrl != null) ...[
+              ScriptPreview(script.imageUrl!),
+              const SizedBox(height: 12),
+            ],
             Row(
               children: [
                 CategoryTag(script.category),
@@ -134,10 +152,20 @@ class _ScriptCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Text(script.title, style: strongStyle, maxLines: 2, overflow: TextOverflow.ellipsis),
+            Text(
+              script.title,
+              style: strongStyle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
             if (script.description.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text(script.description, style: mutedStyle, maxLines: 2, overflow: TextOverflow.ellipsis),
+              Text(
+                script.description,
+                style: mutedStyle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             ],
           ],
         ),

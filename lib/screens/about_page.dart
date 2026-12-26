@@ -34,13 +34,24 @@ class AboutPage extends StatelessWidget {
               const SizedBox(height: 12),
               const _ProfileHeader(),
               const SizedBox(height: 10),
-              const Text('Ravvion', style: titleStyle, textAlign: TextAlign.center),
-              const Text('Pembuat SampHub', style: mutedStyle, textAlign: TextAlign.center),
+              const Text(
+                'Ravvion',
+                style: titleStyle,
+                textAlign: TextAlign.center,
+              ),
+              const Text(
+                'Pembuat SampHub',
+                style: mutedStyle,
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 18),
               Glass(
                 blur: false,
                 padding: const EdgeInsets.all(18),
-                child: Text(_description, style: mutedStyle.copyWith(fontSize: 15, height: 1.55)),
+                child: Text(
+                  _description,
+                  style: mutedStyle.copyWith(fontSize: 15, height: 1.55),
+                ),
               ),
               const SizedBox(height: 18),
               const Text('Komunitas', style: strongStyle),
@@ -100,7 +111,11 @@ class _ProfileHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(23),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
-                child: Image.asset('assets/images/banner.jpg', fit: BoxFit.cover, semanticLabel: 'Banner'),
+                child: Image.asset(
+                  'assets/images/banner.jpg',
+                  fit: BoxFit.cover,
+                  semanticLabel: 'Banner',
+                ),
               ),
             ),
           ),
@@ -167,7 +182,9 @@ class _VersionCard extends StatelessWidget {
                 label: update == null ? 'Cek pembaruan' : 'Lihat pembaruan',
                 primary: update != null,
                 busy: updates.status == UpdateStatus.checking,
-                onTap: update == null ? updates.check : () => showUpdateSheet(context, updates),
+                onTap: update == null
+                    ? updates.check
+                    : () => showUpdateSheet(context, updates),
               ),
             ],
           ),

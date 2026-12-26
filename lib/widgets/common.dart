@@ -113,14 +113,22 @@ class CategoryTag extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        child: Text(category.label, style: captionStyle.copyWith(color: category.color)),
+        child: Text(
+          category.label,
+          style: captionStyle.copyWith(color: category.color),
+        ),
       ),
     );
   }
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.message, this.action, this.onAction});
+  const EmptyState({
+    super.key,
+    required this.message,
+    this.action,
+    this.onAction,
+  });
 
   final String message;
   final String? action;
@@ -152,7 +160,8 @@ void showToast(BuildContext context, String message) {
   final overlay = Overlay.of(context, rootOverlay: true);
   late final OverlayEntry entry;
   entry = OverlayEntry(
-    builder: (context) => _Toast(message: message, onDone: () => entry.remove()),
+    builder: (context) =>
+        _Toast(message: message, onDone: () => entry.remove()),
   );
   overlay.insert(entry);
 }
@@ -208,13 +217,20 @@ class _ToastState extends State<_Toast> {
   }
 }
 
-Future<bool> confirm(BuildContext context, {required String title, required String action}) async {
+Future<bool> confirm(
+  BuildContext context, {
+  required String title,
+  required String action,
+}) async {
   final result = await showCupertinoDialog<bool>(
     context: context,
     builder: (context) => CupertinoAlertDialog(
       title: Text(title),
       actions: [
-        CupertinoDialogAction(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
+        CupertinoDialogAction(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Batal'),
+        ),
         CupertinoDialogAction(
           isDestructiveAction: true,
           onPressed: () => Navigator.pop(context, true),
@@ -227,13 +243,18 @@ Future<bool> confirm(BuildContext context, {required String title, required Stri
 }
 
 /// Sheet kaca dari bawah.
-Future<T?> showGlassSheet<T>(BuildContext context, {required WidgetBuilder builder}) {
+Future<T?> showGlassSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+}) {
   return showCupertinoModalPopup<T>(
     context: context,
     barrierColor: const Color(0x99000000),
     builder: (context) {
       final media = MediaQuery.of(context);
-      final bottom = media.viewInsets.bottom > 0 ? media.viewInsets.bottom : media.padding.bottom;
+      final bottom = media.viewInsets.bottom > 0
+          ? media.viewInsets.bottom
+          : media.padding.bottom;
       return Padding(
         padding: EdgeInsets.fromLTRB(8, media.padding.top + 24, 8, 8 + bottom),
         child: ConstrainedBox(
@@ -253,7 +274,10 @@ Future<T?> showGlassSheet<T>(BuildContext context, {required WidgetBuilder build
                       child: Container(
                         width: 36,
                         height: 5,
-                        decoration: const ShapeDecoration(color: Color(0x50FFFFFF), shape: StadiumBorder()),
+                        decoration: const ShapeDecoration(
+                          color: Color(0x50FFFFFF),
+                          shape: StadiumBorder(),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 18),
@@ -294,17 +318,23 @@ class _PageScrollState extends State<PageScroll> {
           child: NotificationListener<ScrollNotification>(
             onNotification: (n) {
               final scrolled = n.metrics.pixels > 4;
-              if (n.depth == 0 && scrolled != _scrolled) setState(() => _scrolled = scrolled);
+              if (n.depth == 0 && scrolled != _scrolled)
+                setState(() => _scrolled = scrolled);
               return false;
             },
             child: CustomScrollView(
               clipBehavior: Clip.none,
-              physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
-                if (widget.onRefresh != null) CupertinoSliverRefreshControl(onRefresh: widget.onRefresh),
+                if (widget.onRefresh != null)
+                  CupertinoSliverRefreshControl(onRefresh: widget.onRefresh),
                 ...widget.slivers,
-                SliverPadding(padding: EdgeInsets.only(bottom: padding.bottom + 110)),
+                SliverPadding(
+                  padding: EdgeInsets.only(bottom: padding.bottom + 110),
+                ),
               ],
             ),
           ),
@@ -317,7 +347,11 @@ class _PageScrollState extends State<PageScroll> {
           child: AnimatedOpacity(
             opacity: _scrolled ? 1 : 0,
             duration: const Duration(milliseconds: 200),
-            child: const Glass(radius: 0, opacity: 1.5, child: SizedBox.expand()),
+            child: const Glass(
+              radius: 0,
+              opacity: 1.5,
+              child: SizedBox.expand(),
+            ),
           ),
         ),
       ],
@@ -337,7 +371,10 @@ class SliverContent extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: child),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: child,
+          ),
         ),
       ),
     );

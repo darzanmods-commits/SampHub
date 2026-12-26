@@ -22,7 +22,12 @@ enum _Source {
 
 /// Form tambah / ubah script.
 class EditorPage extends StatefulWidget {
-  const EditorPage({super.key, required this.store, this.script, this.files = const AndroidFiles()});
+  const EditorPage({
+    super.key,
+    required this.store,
+    this.script,
+    this.files = const AndroidFiles(),
+  });
 
   final HubStore store;
   final Script? script;
@@ -36,14 +41,20 @@ class _EditorPageState extends State<EditorPage> {
   late final _title = TextEditingController(text: widget.script?.title);
 
   /// Lokasi file unggahan milik script yang sedang diubah.
-  late final String? _uploaded = uploadedFile(widget.script?.downloadUrl ?? '')?.path;
-  late final _link = TextEditingController(text: _uploaded == null ? widget.script?.downloadUrl : null);
+  late final String? _uploaded = uploadedFile(widget.script?.downloadUrl ?? '')
+      ?.path;
+  late final _link = TextEditingController(
+    text: _uploaded == null ? widget.script?.downloadUrl : null,
+  );
   late _Source _source = _uploaded == null ? _Source.link : _Source.file;
   PickedFile? _file;
   PickedFile? _image;
   late String? _imageUrl = widget.script?.imageUrl;
-  late final _description = TextEditingController(text: widget.script?.description);
-  late ScriptCategory _category = widget.script?.category ?? ScriptCategory.monetloader;
+  late final _description = TextEditingController(
+    text: widget.script?.description,
+  );
+  late ScriptCategory _category =
+      widget.script?.category ?? ScriptCategory.monetloader;
   bool _busy = false;
 
   @override
@@ -62,7 +73,10 @@ class _EditorPageState extends State<EditorPage> {
     } on PlatformException catch (e) {
       if (!mounted) return;
       final limit = image ? 'Foto maksimal 5 MB' : 'File maksimal 50 MB';
-      showToast(context, e.code == 'too_large' ? limit : 'File tidak bisa dibuka');
+      showToast(
+        context,
+        e.code == 'too_large' ? limit : 'File tidak bisa dibuka',
+      );
     }
   }
 
@@ -86,7 +100,9 @@ class _EditorPageState extends State<EditorPage> {
           description: _description.text.trim(),
           category: _category,
           // Tanpa file baru, tautan file lama dipertahankan.
-          downloadUrl: useFile ? widget.script?.downloadUrl ?? '' : _link.text.trim(),
+          downloadUrl: useFile
+              ? widget.script?.downloadUrl ?? ''
+              : _link.text.trim(),
           imageUrl: _imageUrl,
         ),
         id: widget.script?.id,
@@ -109,7 +125,12 @@ class _EditorPageState extends State<EditorPage> {
     return CupertinoPageScaffold(
       child: AppBackground(
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(18, padding.top + 12, 18, padding.bottom + 24),
+          padding: EdgeInsets.fromLTRB(
+            18,
+            padding.top + 12,
+            18,
+            padding.bottom + 24,
+          ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 604),
@@ -124,7 +145,10 @@ class _EditorPageState extends State<EditorPage> {
                         onTap: () => Navigator.maybePop(context),
                       ),
                       const SizedBox(width: 14),
-                      Text(widget.script == null ? 'Script baru' : 'Ubah script', style: headingStyle),
+                      Text(
+                        widget.script == null ? 'Script baru' : 'Ubah script',
+                        style: headingStyle,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 24),
@@ -170,7 +194,9 @@ class _EditorPageState extends State<EditorPage> {
                       const SizedBox(height: 10),
                     ],
                     GlassButton(
-                      label: _file != null || _uploaded != null ? 'Ganti file' : 'Pilih file',
+                      label: _file != null || _uploaded != null
+                          ? 'Ganti file'
+                          : 'Pilih file',
                       icon: CupertinoIcons.doc,
                       onTap: _pick,
                     ),
@@ -182,7 +208,10 @@ class _EditorPageState extends State<EditorPage> {
                         borderRadius: BorderRadius.circular(18),
                         child: AspectRatio(
                           aspectRatio: 16 / 9,
-                          child: Image.file(File(_image!.path), fit: BoxFit.cover),
+                          child: Image.file(
+                            File(_image!.path),
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       )
                     else
@@ -193,7 +222,9 @@ class _EditorPageState extends State<EditorPage> {
                     children: [
                       Expanded(
                         child: GlassButton(
-                          label: _image != null || _imageUrl != null ? 'Ganti foto' : 'Foto preview',
+                          label: _image != null || _imageUrl != null
+                              ? 'Ganti foto'
+                              : 'Foto preview',
                           icon: CupertinoIcons.photo,
                           onTap: () => _pick(image: true),
                         ),
@@ -222,7 +253,12 @@ class _EditorPageState extends State<EditorPage> {
                     keyboardType: TextInputType.multiline,
                   ),
                   const SizedBox(height: 24),
-                  GlassButton(label: 'Simpan', primary: true, busy: _busy, onTap: _save),
+                  GlassButton(
+                    label: 'Simpan',
+                    primary: true,
+                    busy: _busy,
+                    onTap: _save,
+                  ),
                 ],
               ),
             ),
@@ -233,5 +269,6 @@ class _EditorPageState extends State<EditorPage> {
   }
 }
 
-String _formatSize(int bytes) =>
-    bytes < 1024 * 1024 ? '${(bytes / 1024).ceil()} KB' : '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+String _formatSize(int bytes) => bytes < 1024 * 1024
+    ? '${(bytes / 1024).ceil()} KB'
+    : '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';

@@ -1,7 +1,11 @@
 import 'package:flutter/services.dart';
 
 class PickedFile {
-  const PickedFile({required this.path, required this.name, required this.size});
+  const PickedFile({
+    required this.path,
+    required this.name,
+    required this.size,
+  });
 
   final String path;
   final String name;
@@ -33,7 +37,8 @@ class MemoryDevice implements Device {
   final values = <String, String>{};
 
   @override
-  Future<({String id, String model})?> identity() async => id == null ? null : (id: id!, model: 'Uji');
+  Future<({String id, String model})?> identity() async =>
+      id == null ? null : (id: id!, model: 'Uji');
 
   @override
   Future<String?> read(String key) async => values[key];
@@ -48,16 +53,19 @@ class AndroidDevice implements Device {
 
   @override
   Future<({String id, String model})?> identity() async {
-    final info = await AndroidFiles._channel.invokeMapMethod<String, String>('device');
+    final info = await AndroidFiles._channel.invokeMapMethod<String, String>(
+      'device',
+    );
     return info == null ? null : (id: info['id']!, model: info['model']!);
   }
 
   @override
-  Future<String?> read(String key) => AndroidFiles._channel.invokeMethod<String>('read', {'key': key});
+  Future<String?> read(String key) =>
+      AndroidFiles._channel.invokeMethod<String>('read', {'key': key});
 
   @override
-  Future<void> write(String key, String? value) =>
-      AndroidFiles._channel.invokeMethod<void>('write', {'key': key, 'value': value});
+  Future<void> write(String key, String? value) => AndroidFiles._channel
+      .invokeMethod<void>('write', {'key': key, 'value': value});
 }
 
 /// Fungsi Android yang dipakai aplikasi, lihat MainActivity.kt.
@@ -93,7 +101,8 @@ class AndroidFiles implements DeviceFiles {
   }
 
   @override
-  Future<String> updatesDir() async => (await _channel.invokeMethod<String>('updatesDir'))!;
+  Future<String> updatesDir() async =>
+      (await _channel.invokeMethod<String>('updatesDir'))!;
 
   @override
   Future<bool> install(String path) async =>

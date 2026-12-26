@@ -56,10 +56,16 @@ class _BlockedPopup extends StatelessWidget {
                     children: [
                       const Center(child: Logo(size: 64)),
                       const SizedBox(height: 16),
-                      const Text('Akses diblokir', style: headingStyle, textAlign: TextAlign.center),
+                      const Text(
+                        'Akses diblokir',
+                        style: headingStyle,
+                        textAlign: TextAlign.center,
+                      ),
                       const SizedBox(height: 10),
                       Text(
-                        reason.isEmpty ? 'Perangkat ini tidak bisa memakai SampHub.' : reason,
+                        reason.isEmpty
+                            ? 'Perangkat ini tidak bisa memakai SampHub.'
+                            : reason,
                         style: mutedStyle.copyWith(fontSize: 15),
                         textAlign: TextAlign.center,
                       ),

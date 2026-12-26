@@ -44,7 +44,12 @@ class _GoogleSignInScreenState extends State<GoogleSignInScreen> {
     final padding = MediaQuery.paddingOf(context);
     return Center(
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(24, padding.top + 24, 24, padding.bottom + 110),
+        padding: EdgeInsets.fromLTRB(
+          24,
+          padding.top + 24,
+          24,
+          padding.bottom + 110,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 400),
           child: Column(
@@ -52,7 +57,11 @@ class _GoogleSignInScreenState extends State<GoogleSignInScreen> {
             children: [
               const Center(child: Logo(size: 136)),
               const SizedBox(height: 20),
-              const Text('Masuk untuk melanjutkan', style: headingStyle, textAlign: TextAlign.center),
+              const Text(
+                'Masuk untuk melanjutkan',
+                style: headingStyle,
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 6),
               const Text(
                 'Gunakan akun Google Anda untuk masuk ke SampHub.',
@@ -60,13 +69,21 @@ class _GoogleSignInScreenState extends State<GoogleSignInScreen> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
-              GlassButton(label: 'Masuk dengan Google', primary: true, busy: _busy, onTap: _signIn),
+              GlassButton(
+                label: 'Masuk dengan Google',
+                primary: true,
+                busy: _busy,
+                onTap: _signIn,
+              ),
               SizedBox(
                 height: 36,
                 child: Center(
                   child: _error == null
                       ? null
-                      : Text(_error!, style: mutedStyle.copyWith(color: AppColors.danger)),
+                      : Text(
+                          _error!,
+                          style: mutedStyle.copyWith(color: AppColors.danger),
+                        ),
                 ),
               ),
             ],

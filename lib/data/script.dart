@@ -44,7 +44,9 @@ class Script {
 
   bool matches(String query) {
     final q = query.trim().toLowerCase();
-    return q.isEmpty || title.toLowerCase().contains(q) || description.toLowerCase().contains(q);
+    return q.isEmpty ||
+        title.toLowerCase().contains(q) ||
+        description.toLowerCase().contains(q);
   }
 }
 
@@ -96,20 +98,36 @@ const storagePrefix = '$supabaseUrl/storage/v1/object/public/';
 ({String bucket, String path})? uploadedFile(String url) {
   if (!url.startsWith(storagePrefix)) return null;
   final parts = url.substring(storagePrefix.length).split('?').first.split('/');
-  if (parts.length < 2 || !const ['scripts', 'previews'].contains(parts.first)) return null;
+  if (parts.length < 2 || !const ['scripts', 'previews'].contains(parts.first))
+    return null;
   final path = parts.skip(1).join('/');
   return path.isEmpty ? null : (bucket: parts.first, path: path);
 }
 
 /// Nama file yang aman dipakai di Storage.
 String safeFileName(String name) {
-  final safe = name.replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '_').replaceAll(RegExp(r'^\.+'), '');
+  final safe = name
+      .replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '_')
+      .replaceAll(RegExp(r'^\.+'), '');
   if (safe.isEmpty) return 'file';
   // Ambil bagian akhir supaya ekstensi tetap ada.
   return safe.length > 100 ? safe.substring(safe.length - 100) : safe;
 }
 
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
 
 String formatDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
 

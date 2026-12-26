@@ -57,7 +57,12 @@ class DevicesSectionState extends State<DevicesSection> {
   }
 
   Future<void> _restore(DeviceEntry device) async {
-    if (!await confirm(context, title: 'Pulihkan akses perangkat ini?', action: 'Pulihkan')) return;
+    if (!await confirm(
+      context,
+      title: 'Pulihkan akses perangkat ini?',
+      action: 'Pulihkan',
+    ))
+      return;
     try {
       await widget.repository.setDeviceBlock(device.id, null);
       if (mounted) showToast(context, 'Akses dipulihkan');
@@ -86,7 +91,10 @@ class DevicesSectionState extends State<DevicesSection> {
           const SizedBox(height: 12),
         ],
         if (devices == null && _error == null)
-          const Padding(padding: EdgeInsets.all(32), child: CupertinoActivityIndicator(radius: 14))
+          const Padding(
+            padding: EdgeInsets.all(32),
+            child: CupertinoActivityIndicator(radius: 14),
+          )
         else if (devices != null) ...[
           Text(
             '${devices.length} perangkat · ${devices.where((d) => d.blocked).length} diblokir',
@@ -97,7 +105,11 @@ class DevicesSectionState extends State<DevicesSection> {
             Padding(
               key: ValueKey(device.id),
               padding: const EdgeInsets.only(bottom: 10),
-              child: _DeviceCard(device, onBlock: () => _block(device), onRestore: () => _restore(device)),
+              child: _DeviceCard(
+                device,
+                onBlock: () => _block(device),
+                onRestore: () => _restore(device),
+              ),
             ),
         ],
       ],
@@ -106,7 +118,11 @@ class DevicesSectionState extends State<DevicesSection> {
 }
 
 class _DeviceCard extends StatelessWidget {
-  const _DeviceCard(this.device, {required this.onBlock, required this.onRestore});
+  const _DeviceCard(
+    this.device, {
+    required this.onBlock,
+    required this.onRestore,
+  });
 
   final DeviceEntry device;
   final VoidCallback onBlock;
@@ -131,7 +147,11 @@ class _DeviceCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (device.blocked) Text('Diblokir', style: captionStyle.copyWith(color: AppColors.danger)),
+              if (device.blocked)
+                Text(
+                  'Diblokir',
+                  style: captionStyle.copyWith(color: AppColors.danger),
+                ),
             ],
           ),
           const SizedBox(height: 4),
@@ -145,7 +165,11 @@ class _DeviceCard extends StatelessWidget {
                   await Clipboard.setData(ClipboardData(text: device.id));
                   if (context.mounted) showToast(context, 'ID disalin');
                 },
-                child: const Icon(CupertinoIcons.doc_on_doc, size: 16, semanticLabel: 'Salin ID'),
+                child: const Icon(
+                  CupertinoIcons.doc_on_doc,
+                  size: 16,
+                  semanticLabel: 'Salin ID',
+                ),
               ),
             ],
           ),

@@ -17,14 +17,21 @@ class InboxButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        GlassIconButton(icon: CupertinoIcons.tray, label: 'Inbox', onTap: () => _open(context)),
+        GlassIconButton(
+          icon: CupertinoIcons.tray,
+          label: 'Inbox',
+          onTap: () => _open(context),
+        ),
         if (store.hasUnread)
           const Positioned(
             right: 8,
             top: 8,
             child: IgnorePointer(
               child: DecoratedBox(
-                decoration: BoxDecoration(color: AppColors.danger, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: AppColors.danger,
+                  shape: BoxShape.circle,
+                ),
                 child: SizedBox.square(dimension: 9),
               ),
             ),
@@ -57,10 +64,17 @@ class _Inbox extends StatelessWidget {
           if (store.announcements.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 32),
-              child: Text('Belum ada pengumuman', style: mutedStyle, textAlign: TextAlign.center),
+              child: Text(
+                'Belum ada pengumuman',
+                style: mutedStyle,
+                textAlign: TextAlign.center,
+              ),
             ),
           for (final item in store.announcements)
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: AnnouncementCard(item)),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: AnnouncementCard(item),
+            ),
         ],
       ),
     );

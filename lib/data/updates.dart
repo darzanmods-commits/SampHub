@@ -16,7 +16,9 @@ final _manifest = Uri.parse('$_releases/latest/download/update.json');
 
 /// Membandingkan versi per angka, sehingga 1.10 lebih baru dari 1.9.
 bool isNewerVersion(String candidate, String current) {
-  List<int> parts(String v) => [for (final p in v.split('.')) int.tryParse(p) ?? 0];
+  List<int> parts(String v) => [
+    for (final p in v.split('.')) int.tryParse(p) ?? 0,
+  ];
   final a = parts(candidate);
   final b = parts(current);
   for (var i = 0; i < a.length || i < b.length; i++) {
@@ -28,7 +30,11 @@ bool isNewerVersion(String candidate, String current) {
 }
 
 class UpdateInfo {
-  const UpdateInfo({required this.version, required this.notes, required this.url});
+  const UpdateInfo({
+    required this.version,
+    required this.notes,
+    required this.url,
+  });
 
   /// Hanya menerima tautan unduhan dari rilis repositori ini.
   static UpdateInfo? tryParse(String body) {
@@ -54,8 +60,11 @@ class UpdateInfo {
 enum UpdateStatus { unknown, checking, latest, available, failed }
 
 class Updates extends ChangeNotifier {
-  Updates({http.Client? client, this.current = appVersion, this.files = const AndroidFiles()})
-    : _client = client ?? http.Client();
+  Updates({
+    http.Client? client,
+    this.current = appVersion,
+    this.files = const AndroidFiles(),
+  }) : _client = client ?? http.Client();
 
   final DeviceFiles files;
 
@@ -69,10 +78,14 @@ class Updates extends ChangeNotifier {
     if (status == UpdateStatus.checking) return;
     _set(UpdateStatus.checking);
     try {
-      final response = await _client.get(_manifest).timeout(const Duration(seconds: 12));
+      final response = await _client
+          .get(_manifest)
+          .timeout(const Duration(seconds: 12));
       // 404 berarti belum ada rilis sama sekali.
       if (response.statusCode == 404) return _set(UpdateStatus.latest);
-      final info = response.statusCode == 200 ? UpdateInfo.tryParse(utf8.decode(response.bodyBytes)) : null;
+      final info = response.statusCode == 200
+          ? UpdateInfo.tryParse(utf8.decode(response.bodyBytes))
+          : null;
       if (info == null) return _set(UpdateStatus.failed);
       final newer = isNewerVersion(info.version, current);
       if (info.version != available?.version) {
@@ -104,7 +117,9 @@ class Updates extends ChangeNotifier {
     notifyListeners();
     try {
       final dir = Directory(await files.updatesDir());
-      final apk = File('${dir.path}/SampHub-${Uri.encodeComponent(info.version)}.apk');
+      final apk = File(
+        '${dir.path}/SampHub-${Uri.encodeComponent(info.version)}.apk',
+      );
       if (!await apk.exists()) await _download(info, dir, apk);
       downloaded = true;
       progress = null;
@@ -113,7 +128,9 @@ class Updates extends ChangeNotifier {
         problem = 'Izinkan pemasangan dari SampHub, lalu tekan Pasang.';
       }
     } catch (_) {
-      problem = downloaded ? 'APK tidak bisa dipasang.' : 'Unduhan gagal, periksa koneksi lalu coba lagi.';
+      problem = downloaded
+          ? 'APK tidak bisa dipasang.'
+          : 'Unduhan gagal, periksa koneksi lalu coba lagi.';
     }
     progress = null;
     notifyListeners();
@@ -125,8 +142,11 @@ class Updates extends ChangeNotifier {
     await dir.create(recursive: true);
 
     const patience = Duration(seconds: 30);
-    final response = await _client.send(http.Request('GET', Uri.parse(info.url))).timeout(patience);
-    if (response.statusCode != 200) throw HttpException('status ${response.statusCode}');
+    final response = await _client
+        .send(http.Request('GET', Uri.parse(info.url)))
+        .timeout(patience);
+    if (response.statusCode != 200)
+      throw HttpException('status ${response.statusCode}');
     final total = response.contentLength ?? 0;
     final part = File('${apk.path}.part');
     final sink = part.openWrite();
@@ -145,7 +165,8 @@ class Updates extends ChangeNotifier {
     } finally {
       await sink.close();
     }
-    if (total > 0 && received != total) throw const HttpException('unduhan tidak lengkap');
+    if (total > 0 && received != total)
+      throw const HttpException('unduhan tidak lengkap');
     await part.rename(apk.path);
   }
 

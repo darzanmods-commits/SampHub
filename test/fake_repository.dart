@@ -7,7 +7,8 @@ import 'package:samphub/data/repository.dart';
 import 'package:samphub/data/script.dart';
 
 class FakeRepository implements HubRepository {
-  FakeRepository({this.account, List<Script>? scripts}) : scripts = scripts ?? sampleScripts();
+  FakeRepository({this.account, List<Script>? scripts})
+    : scripts = scripts ?? sampleScripts();
 
   List<Script> scripts;
   Account? account;
@@ -51,11 +52,14 @@ class FakeRepository implements HubRepository {
   Future<List<AdminEntry>> fetchAdmins() async => List.of(admins);
 
   @override
-  Future<void> createAdmin(String email, String role) async =>
-      admins = [AdminEntry(id: email, username: email, password: null), ...admins];
+  Future<void> createAdmin(String email, String role) async => admins = [
+    AdminEntry(id: email, username: email, password: null),
+    ...admins,
+  ];
 
   @override
-  Future<void> deleteAdmin(String id) async => admins = admins.where((a) => a.id != id).toList();
+  Future<void> deleteAdmin(String id) async =>
+      admins = admins.where((a) => a.id != id).toList();
 
   @override
   Future<void> saveScript(ScriptDraft draft, {String? id}) async {
@@ -86,10 +90,19 @@ class FakeRepository implements HubRepository {
   String? blockedReason;
 
   @override
-  Future<String?> checkIn({required String id, required String model, required String version}) async => blockedReason;
+  Future<String?> checkIn({
+    required String id,
+    required String model,
+    required String version,
+  }) async => blockedReason;
 
   List<DeviceEntry> devices = [
-    DeviceEntry(id: 'abc123def456', model: 'Xiaomi 13', appVersion: '1.3', lastSeen: DateTime(2026, 12, 23)),
+    DeviceEntry(
+      id: 'abc123def456',
+      model: 'Xiaomi 13',
+      appVersion: '1.3',
+      lastSeen: DateTime(2026, 12, 23),
+    ),
   ];
 
   @override
@@ -113,10 +126,15 @@ class FakeRepository implements HubRepository {
   List<Announcement> announcements = [];
 
   @override
-  Future<List<Announcement>> fetchAnnouncements() async => List.of(announcements);
+  Future<List<Announcement>> fetchAnnouncements() async =>
+      List.of(announcements);
 
   @override
-  Future<void> postAnnouncement(String title, String description, int hours) async {
+  Future<void> postAnnouncement(
+    String title,
+    String description,
+    int hours,
+  ) async {
     final now = DateTime(2026, 12, 23, 10);
     announcements = [
       Announcement(
@@ -139,15 +157,28 @@ class FakeRepository implements HubRepository {
   Future<void> removeFile(String url) async => removed.add(url);
 
   @override
-  Future<void> deleteScript(String id) async => scripts = scripts.where((s) => s.id != id).toList();
+  Future<void> deleteScript(String id) async =>
+      scripts = scripts.where((s) => s.id != id).toList();
 }
 
 /// Data contoh, hanya untuk pengujian dan tangkapan layar.
 List<Script> sampleScripts() => [
   for (final (i, item) in const [
-    ('Auto Login', 'Masuk server otomatis dengan akun tersimpan.', ScriptCategory.monetloader),
-    ('Speedometer HD', 'Indikator kecepatan dan kondisi kendaraan.', ScriptCategory.cleo),
-    ('AML Fix Crash', 'Perbaikan crash saat memuat tekstur.', ScriptCategory.aml),
+    (
+      'Auto Login',
+      'Masuk server otomatis dengan akun tersimpan.',
+      ScriptCategory.monetloader,
+    ),
+    (
+      'Speedometer HD',
+      'Indikator kecepatan dan kondisi kendaraan.',
+      ScriptCategory.cleo,
+    ),
+    (
+      'AML Fix Crash',
+      'Perbaikan crash saat memuat tekstur.',
+      ScriptCategory.aml,
+    ),
   ].indexed)
     Script(
       id: '$i',

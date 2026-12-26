@@ -54,7 +54,11 @@ Future<void> showUpdateSheet(BuildContext context, Updates updates) {
                   _ProgressBar(progress),
                   const SizedBox(height: 12),
                 ] else if (updates.problem != null) ...[
-                  Text(updates.problem!, style: mutedStyle, textAlign: TextAlign.center),
+                  Text(
+                    updates.problem!,
+                    style: mutedStyle,
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: 12),
                 ],
                 GlassButton(
@@ -65,7 +69,10 @@ Future<void> showUpdateSheet(BuildContext context, Updates updates) {
                   onTap: updates.downloadAndInstall,
                 ),
                 const SizedBox(height: 10),
-                GlassButton(label: 'Nanti', onTap: () => Navigator.pop(context)),
+                GlassButton(
+                  label: 'Nanti',
+                  onTap: () => Navigator.pop(context),
+                ),
               ],
             );
           },
@@ -100,7 +107,11 @@ class _ProgressBar extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text('Mengunduh ${(value * 100).round()}%', style: captionStyle, textAlign: TextAlign.center),
+        Text(
+          'Mengunduh ${(value * 100).round()}%',
+          style: captionStyle,
+          textAlign: TextAlign.center,
+        ),
       ],
     );
   }

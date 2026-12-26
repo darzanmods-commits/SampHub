@@ -12,7 +12,8 @@ import 'updates.dart';
 
 /// State bersama untuk beranda dan dashboard.
 class HubStore extends ChangeNotifier {
-  HubStore(this.repository, {Device? device}) : device = device ?? MemoryDevice() {
+  HubStore(this.repository, {Device? device})
+    : device = device ?? MemoryDevice() {
     _signedOut = repository.signedOut.listen((_) {
       account = null;
       notifyListeners();
@@ -45,7 +46,8 @@ class HubStore extends ChangeNotifier {
   /// Waktu pengumuman terbaru yang sudah dibuka pengguna.
   int _inboxSeen = 0;
 
-  bool get hasUnread => announcements.any((a) => a.createdAt.millisecondsSinceEpoch > _inboxSeen);
+  bool get hasUnread =>
+      announcements.any((a) => a.createdAt.millisecondsSinceEpoch > _inboxSeen);
 
   Future<void> _start() async {
     // Blokir terakhir tetap berlaku walau aplikasi dibuka tanpa internet.
@@ -60,7 +62,11 @@ class HubStore extends ChangeNotifier {
     if (info == null) return;
     deviceId = info.id;
     try {
-      blockedReason = await repository.checkIn(id: info.id, model: info.model, version: appVersion);
+      blockedReason = await repository.checkIn(
+        id: info.id,
+        model: info.model,
+        version: appVersion,
+      );
       await device.write('blocked', blockedReason);
       notifyListeners();
     } on HubException {
@@ -79,7 +85,9 @@ class HubStore extends ChangeNotifier {
 
   Future<void> markInboxSeen() async {
     if (!hasUnread) return;
-    _inboxSeen = announcements.map((a) => a.createdAt.millisecondsSinceEpoch).reduce(math.max);
+    _inboxSeen = announcements
+        .map((a) => a.createdAt.millisecondsSinceEpoch)
+        .reduce(math.max);
     notifyListeners();
     await device.write('inbox_seen', '$_inboxSeen');
   }
@@ -121,7 +129,12 @@ class HubStore extends ChangeNotifier {
   }
 
   /// [file] dan [image] diunggah dulu, lalu tautannya dipakai menggantikan isi [draft].
-  Future<void> save(ScriptDraft draft, {String? id, PickedFile? file, PickedFile? image}) async {
+  Future<void> save(
+    ScriptDraft draft, {
+    String? id,
+    PickedFile? file,
+    PickedFile? image,
+  }) async {
     final previous = _scriptOf(id);
     final uploaded = <String>[];
     try {
@@ -141,8 +154,10 @@ class HubStore extends ChangeNotifier {
       rethrow;
     }
     if (previous != null) {
-      if (previous.downloadUrl != draft.downloadUrl) await _discard(previous.downloadUrl);
-      if (previous.imageUrl != draft.imageUrl) await _discard(previous.imageUrl);
+      if (previous.downloadUrl != draft.downloadUrl)
+        await _discard(previous.downloadUrl);
+      if (previous.imageUrl != draft.imageUrl)
+        await _discard(previous.imageUrl);
     }
     await refresh();
   }

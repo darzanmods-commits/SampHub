@@ -66,7 +66,11 @@ class Glass extends StatelessWidget {
       surface = BackdropFilter(
         filter: ImageFilter.compose(
           outer: const ColorFilter.matrix(_saturate),
-          inner: ImageFilter.blur(sigmaX: 22, sigmaY: 22, tileMode: TileMode.mirror),
+          inner: ImageFilter.blur(
+            sigmaX: 22,
+            sigmaY: 22,
+            tileMode: TileMode.mirror,
+          ),
         ),
         child: surface,
       );
@@ -109,7 +113,12 @@ class _RimPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0x80FFFFFF), Color(0x14FFFFFF), Color(0x0AFFFFFF), Color(0x45FFFFFF)],
+          colors: [
+            Color(0x80FFFFFF),
+            Color(0x14FFFFFF),
+            Color(0x0AFFFFFF),
+            Color(0x45FFFFFF),
+          ],
           stops: [0, 0.35, 0.65, 1],
         ).createShader(rect),
     );
@@ -121,7 +130,12 @@ class _RimPainter extends CustomPainter {
 
 /// Sentuhan yang mengecil halus saat ditekan.
 class Pressable extends StatefulWidget {
-  const Pressable({super.key, required this.onTap, required this.child, this.label});
+  const Pressable({
+    super.key,
+    required this.onTap,
+    required this.child,
+    this.label,
+  });
 
   final VoidCallback? onTap;
   final Widget child;
@@ -213,7 +227,12 @@ class GlassButton extends StatelessWidget {
 }
 
 class GlassIconButton extends StatelessWidget {
-  const GlassIconButton({super.key, required this.icon, required this.label, required this.onTap});
+  const GlassIconButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
@@ -226,7 +245,10 @@ class GlassIconButton extends StatelessWidget {
       onTap: onTap,
       child: Glass(
         radius: 22,
-        child: SizedBox.square(dimension: 44, child: Icon(icon, size: 20, color: AppColors.text)),
+        child: SizedBox.square(
+          dimension: 44,
+          child: Icon(icon, size: 20, color: AppColors.text),
+        ),
       ),
     );
   }
@@ -323,11 +345,19 @@ class GlassSegments<T> extends StatelessWidget {
             AnimatedAlign(
               duration: const Duration(milliseconds: 320),
               curve: Curves.easeOutBack,
-              alignment: Alignment(values.length == 1 ? 0 : -1 + 2 * index / (values.length - 1), 0),
+              alignment: Alignment(
+                values.length == 1 ? 0 : -1 + 2 * index / (values.length - 1),
+                0,
+              ),
               child: FractionallySizedBox(
                 widthFactor: 1 / values.length,
                 heightFactor: 1,
-                child: const Glass(radius: 18, blur: false, opacity: 1.8, child: SizedBox.expand()),
+                child: const Glass(
+                  radius: 18,
+                  blur: false,
+                  opacity: 1.8,
+                  child: SizedBox.expand(),
+                ),
               ),
             ),
             Row(
@@ -349,7 +379,9 @@ class GlassSegments<T> extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: value == selected ? AppColors.text : AppColors.muted,
+                                  color: value == selected
+                                      ? AppColors.text
+                                      : AppColors.muted,
                                 ),
                               ),
                             ),

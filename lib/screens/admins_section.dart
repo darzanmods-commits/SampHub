@@ -40,12 +40,20 @@ class AdminsSectionState extends State<AdminsSection> {
   }
 
   Future<void> _add() async {
-    final created = await showGlassSheet<bool>(context, builder: (_) => _NewAdminForm(widget.repository));
+    final created = await showGlassSheet<bool>(
+      context,
+      builder: (_) => _NewAdminForm(widget.repository),
+    );
     if (created ?? false) await load();
   }
 
   Future<void> _delete(AdminEntry admin) async {
-    if (!await confirm(context, title: 'Hapus admin "${admin.username}"?', action: 'Hapus')) return;
+    if (!await confirm(
+      context,
+      title: 'Hapus admin "${admin.username}"?',
+      action: 'Hapus',
+    ))
+      return;
     try {
       await widget.repository.deleteAdmin(admin.id);
       if (mounted) showToast(context, 'Admin dihapus');
@@ -61,14 +69,22 @@ class AdminsSectionState extends State<AdminsSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GlassButton(label: 'Tambah admin', icon: CupertinoIcons.person_add, primary: true, onTap: _add),
+        GlassButton(
+          label: 'Tambah admin',
+          icon: CupertinoIcons.person_add,
+          primary: true,
+          onTap: _add,
+        ),
         const SizedBox(height: 18),
         if (_error != null) ...[
           Text(_error!, style: mutedStyle.copyWith(color: AppColors.danger)),
           const SizedBox(height: 12),
         ],
         if (admins == null && _error == null)
-          const Padding(padding: EdgeInsets.all(32), child: CupertinoActivityIndicator(radius: 14))
+          const Padding(
+            padding: EdgeInsets.all(32),
+            child: CupertinoActivityIndicator(radius: 14),
+          )
         else if (admins != null && admins.isEmpty)
           const EmptyState(message: 'Belum ada admin')
         else
@@ -100,7 +116,12 @@ class _AdminCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(admin.username, style: strongStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(
+                admin.username,
+                style: strongStyle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               const SizedBox(height: 4),
               const Text('Masuk dengan Google', style: mutedStyle),
             ],
@@ -109,7 +130,12 @@ class _AdminCard extends StatelessWidget {
         CupertinoButton(
           padding: const EdgeInsets.all(10),
           onPressed: onDelete,
-          child: const Icon(CupertinoIcons.trash, size: 20, color: AppColors.danger, semanticLabel: 'Hapus'),
+          child: const Icon(
+            CupertinoIcons.trash,
+            size: 20,
+            color: AppColors.danger,
+            semanticLabel: 'Hapus',
+          ),
         ),
       ],
     ),
@@ -176,7 +202,12 @@ class _NewAdminFormState extends State<_NewAdminForm> {
         onChanged: (r) => setState(() => _role = r),
       ),
       const SizedBox(height: 18),
-      GlassButton(label: 'Buat admin', primary: true, busy: _busy, onTap: _save),
+      GlassButton(
+        label: 'Buat admin',
+        primary: true,
+        busy: _busy,
+        onTap: _save,
+      ),
     ],
   );
 }

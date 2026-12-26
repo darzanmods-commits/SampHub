@@ -12,7 +12,12 @@ import 'update_sheet.dart';
 
 /// Kerangka utama dengan tab bar kaca mengambang.
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.store, required this.updates, this.initialTab = 0});
+  const Shell({
+    super.key,
+    required this.store,
+    required this.updates,
+    this.initialTab = 0,
+  });
 
   final HubStore store;
   final Updates updates;
@@ -101,7 +106,11 @@ class _ShellState extends State<Shell> {
                 child: Center(
                   child: SizedBox(
                     width: 318,
-                    child: _TabBar(items: items, selected: tab, onSelect: _select),
+                    child: _TabBar(
+                      items: items,
+                      selected: tab,
+                      onSelect: _select,
+                    ),
                   ),
                 ),
               ),
@@ -113,7 +122,11 @@ class _ShellState extends State<Shell> {
 }
 
 class _TabBar extends StatelessWidget {
-  const _TabBar({required this.items, required this.selected, required this.onSelect});
+  const _TabBar({
+    required this.items,
+    required this.selected,
+    required this.onSelect,
+  });
 
   final List<(IconData, String)> items;
   final int selected;
@@ -137,7 +150,12 @@ class _TabBar extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: 1 / items.length,
                 heightFactor: 1,
-                child: const Glass(radius: 28, blur: false, opacity: 1.6, child: SizedBox.expand()),
+                child: const Glass(
+                  radius: 28,
+                  blur: false,
+                  opacity: 1.6,
+                  child: SizedBox.expand(),
+                ),
               ),
             ),
             Row(
@@ -155,7 +173,9 @@ class _TabBar extends StatelessWidget {
                             Icon(
                               item.$1,
                               size: 22,
-                              color: index == selected ? AppColors.accent : AppColors.muted,
+                              color: index == selected
+                                  ? AppColors.accent
+                                  : AppColors.muted,
                             ),
                             const SizedBox(height: 2),
                             Text(
@@ -163,7 +183,9 @@ class _TabBar extends StatelessWidget {
                               textScaler: TextScaler.noScaling,
                               style: captionStyle.copyWith(
                                 fontSize: 11,
-                                color: index == selected ? AppColors.accent : AppColors.muted,
+                                color: index == selected
+                                    ? AppColors.accent
+                                    : AppColors.muted,
                               ),
                             ),
                           ],

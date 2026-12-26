@@ -8,7 +8,12 @@ import 'screens/shell.dart';
 import 'theme.dart';
 
 class SampHubApp extends StatelessWidget {
-  const SampHubApp({super.key, required this.store, required this.updates, this.initialTab = 0});
+  const SampHubApp({
+    super.key,
+    required this.store,
+    required this.updates,
+    this.initialTab = 0,
+  });
 
   final HubStore store;
   final Updates updates;
@@ -29,7 +34,11 @@ class SampHubApp extends StatelessWidget {
 
 /// Gerbang login: isi aplikasi hanya ditampilkan setelah masuk dengan Google.
 class _Entry extends StatelessWidget {
-  const _Entry({required this.store, required this.updates, required this.initialTab});
+  const _Entry({
+    required this.store,
+    required this.updates,
+    required this.initialTab,
+  });
 
   final HubStore store;
   final Updates updates;
@@ -39,8 +48,10 @@ class _Entry extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
     builder: (context, _) {
-      if (store.signedIn) return Shell(store: store, updates: updates, initialTab: initialTab);
-      if (store.loading) return const Center(child: CupertinoActivityIndicator(radius: 16));
+      if (store.signedIn)
+        return Shell(store: store, updates: updates, initialTab: initialTab);
+      if (store.loading)
+        return const Center(child: CupertinoActivityIndicator(radius: 16));
       return GoogleSignInScreen(store: store);
     },
   );

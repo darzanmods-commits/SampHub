@@ -53,7 +53,12 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   Future<void> _delete(BuildContext context, Script script) async {
-    if (!await confirm(context, title: 'Hapus "${script.title}"?', action: 'Hapus')) return;
+    if (!await confirm(
+      context,
+      title: 'Hapus "${script.title}"?',
+      action: 'Hapus',
+    ))
+      return;
     try {
       await store.delete(script.id);
       if (context.mounted) showToast(context, 'Script dihapus');
@@ -63,7 +68,8 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   Future<void> _signOut(BuildContext context) async {
-    if (!await confirm(context, title: 'Keluar dari akun?', action: 'Keluar')) return;
+    if (!await confirm(context, title: 'Keluar dari akun?', action: 'Keluar'))
+      return;
     try {
       await store.signOut();
     } on HubException catch (e) {
@@ -76,7 +82,9 @@ class _DashboardPageState extends State<DashboardPage> {
     final scripts = store.scripts;
     final account = store.account;
     if (account == null) return const SizedBox.shrink();
-    final sections = account.isDeveloper ? _Section.values : [_Section.scripts, _Section.announcements];
+    final sections = account.isDeveloper
+        ? _Section.values
+        : [_Section.scripts, _Section.announcements];
     final section = sections.contains(_section) ? _section : _Section.scripts;
     return PageScroll(
       onRefresh: _refresh,
@@ -95,7 +103,10 @@ class _DashboardPageState extends State<DashboardPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text('Dashboard', style: headingStyle),
-                        Text('${account.username} · ${account.role.label}', style: captionStyle),
+                        Text(
+                          '${account.username} · ${account.role.label}',
+                          style: captionStyle,
+                        ),
                       ],
                     ),
                   ),
@@ -129,7 +140,11 @@ class _DashboardPageState extends State<DashboardPage> {
                     _Stat('Total', scripts.length, AppColors.text),
                     for (final c in ScriptCategory.values) ...[
                       const SizedBox(width: 8),
-                      _Stat(c.label, scripts.where((s) => s.category == c).length, c.color),
+                      _Stat(
+                        c.label,
+                        scripts.where((s) => s.category == c).length,
+                        c.color,
+                      ),
                     ],
                   ],
                 ),
@@ -142,7 +157,10 @@ class _DashboardPageState extends State<DashboardPage> {
                 ),
                 const SizedBox(height: 18),
                 if (store.error != null) ...[
-                  Text(store.error!, style: mutedStyle.copyWith(color: AppColors.danger)),
+                  Text(
+                    store.error!,
+                    style: mutedStyle.copyWith(color: AppColors.danger),
+                  ),
                   const SizedBox(height: 12),
                 ],
                 if (scripts.isEmpty && !store.loading && store.error == null)
@@ -174,7 +192,11 @@ class _DashboardPageState extends State<DashboardPage> {
                           CupertinoButton(
                             padding: const EdgeInsets.all(10),
                             onPressed: () => _edit(context, script),
-                            child: const Icon(CupertinoIcons.pencil, size: 20, semanticLabel: 'Ubah'),
+                            child: const Icon(
+                              CupertinoIcons.pencil,
+                              size: 20,
+                              semanticLabel: 'Ubah',
+                            ),
                           ),
                           CupertinoButton(
                             padding: const EdgeInsets.all(10),

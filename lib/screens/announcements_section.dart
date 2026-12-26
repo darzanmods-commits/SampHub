@@ -15,7 +15,12 @@ class AnnouncementsSection extends StatelessWidget {
   final HubStore store;
 
   Future<void> _delete(BuildContext context, Announcement item) async {
-    if (!await confirm(context, title: 'Hapus "${item.title}"?', action: 'Hapus')) return;
+    if (!await confirm(
+      context,
+      title: 'Hapus "${item.title}"?',
+      action: 'Hapus',
+    ))
+      return;
     try {
       await store.repository.deleteAnnouncement(item.id);
       if (context.mounted) showToast(context, 'Pengumuman dihapus');
@@ -34,10 +39,14 @@ class AnnouncementsSection extends StatelessWidget {
           label: 'Buat pengumuman',
           icon: CupertinoIcons.add,
           primary: true,
-          onTap: () => showGlassSheet<void>(context, builder: (_) => _NewAnnouncementForm(store)),
+          onTap: () => showGlassSheet<void>(
+            context,
+            builder: (_) => _NewAnnouncementForm(store),
+          ),
         ),
         const SizedBox(height: 18),
-        if (store.announcements.isEmpty) const EmptyState(message: 'Belum ada pengumuman aktif'),
+        if (store.announcements.isEmpty)
+          const EmptyState(message: 'Belum ada pengumuman aktif'),
         for (final item in store.announcements)
           Padding(
             key: ValueKey(item.id),
@@ -108,7 +117,11 @@ class _NewAnnouncementFormState extends State<_NewAnnouncementForm> {
 
     setState(() => _busy = true);
     try {
-      await widget.store.repository.postAnnouncement(title, _description.text.trim(), hours);
+      await widget.store.repository.postAnnouncement(
+        title,
+        _description.text.trim(),
+        hours,
+      );
       await widget.store.refreshAnnouncements();
       if (!mounted) return;
       showToast(context, 'Pengumuman dikirim');

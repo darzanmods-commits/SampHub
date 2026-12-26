@@ -29,6 +29,9 @@ Future<void> main() async {
     // Dipakai server untuk menolak perangkat yang diblokir.
     headers: {if (identity != null) 'x-device-id': identity.id},
   );
-  final store = HubStore(SupabaseHubRepository(Supabase.instance.client), device: device);
+  final store = HubStore(
+    SupabaseHubRepository(Supabase.instance.client),
+    device: device,
+  );
   runApp(SampHubApp(store: store, updates: Updates()));
 }

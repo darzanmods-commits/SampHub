@@ -27,7 +27,13 @@ Future<FakeRepository> pumpApp(
   addTearDown(tester.view.reset);
   final repository = FakeRepository(account: account)..blockedReason = blocked;
   final store = HubStore(repository, device: MemoryDevice(id: 'abc123def456'));
-  await tester.pumpWidget(SampHubApp(store: store, updates: updates ?? fakeUpdates(), initialTab: tab));
+  await tester.pumpWidget(
+    SampHubApp(
+      store: store,
+      updates: updates ?? fakeUpdates(),
+      initialTab: tab,
+    ),
+  );
   await tester.pumpAndSettle();
   if (signedIn) {
     await store.signInWithGoogle();
@@ -40,7 +46,10 @@ const _admin = Account('admin', Role.admin);
 const _developer = Account('Ravvion', Role.developer);
 
 /// Tanpa [version], server menjawab belum ada rilis.
-Updates fakeUpdates({String? version, List<String> notes = const []}) => Updates(
+Updates fakeUpdates({
+  String? version,
+  List<String> notes = const [],
+}) => Updates(
   current: '1.0',
   client: MockClient((_) async {
     if (version == null) return http.Response('', 404);
@@ -48,7 +57,8 @@ Updates fakeUpdates({String? version, List<String> notes = const []}) => Updates
       jsonEncode({
         'version': version,
         'notes': notes,
-        'url': 'https://github.com/darzanmods-commits/SampHub/releases/download/v$version/SampHub.apk',
+        'url':
+            'https://github.com/darzanmods-commits/SampHub/releases/download/v$version/SampHub.apk',
       }),
       200,
     );
@@ -75,8 +85,9 @@ class FakeFiles implements DeviceFiles {
   }
 }
 
-Finder field(String placeholder) =>
-    find.byWidgetPredicate((w) => w is CupertinoTextField && w.placeholder == placeholder);
+Finder field(String placeholder) => find.byWidgetPredicate(
+  (w) => w is CupertinoTextField && w.placeholder == placeholder,
+);
 
 void main() {
   test('hanya menerima tautan http dan https', () {
@@ -132,7 +143,10 @@ void main() {
     await tester.tap(find.text('Tambah script'));
     await tester.pumpAndSettle();
     await tester.enterText(field('Judul'), 'Script Uji');
-    await tester.enterText(field('Link download'), 'https://example.com/uji.zip');
+    await tester.enterText(
+      field('Link download'),
+      'https://example.com/uji.zip',
+    );
     await tester.ensureVisible(find.text('Simpan'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Simpan'));
@@ -152,7 +166,9 @@ void main() {
     expect(find.text('Perangkat'), findsNothing);
   });
 
-  testWidgets('developer melihat, membuat, dan menghapus admin', (tester) async {
+  testWidgets('developer melihat, membuat, dan menghapus admin', (
+    tester,
+  ) async {
     final repository = await pumpApp(tester, account: _developer, tab: 1);
     // 'Admin' juga label tab bawah; yang pertama adalah segmen dashboard.
     await tester.tap(find.text('Admin').first);
@@ -171,7 +187,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CupertinoDialogAction, 'Hapus'));
     await tester.pumpAndSettle();
-    expect(repository.admins.map((a) => a.username), isNot(contains('joko@gmail.com')));
+    expect(
+      repository.admins.map((a) => a.username),
+      isNot(contains('joko@gmail.com')),
+    );
     await tester.pump(const Duration(seconds: 3));
   });
 
@@ -183,7 +202,9 @@ void main() {
     expect(passwordError('123456'), isNull);
   });
 
-  testWidgets('halaman About menampilkan pembuat, versi, dan komunitas', (tester) async {
+  testWidgets('halaman About menampilkan pembuat, versi, dan komunitas', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.tap(find.text('About'));
     await tester.pumpAndSettle();
@@ -191,10 +212,15 @@ void main() {
     expect(find.text('Discord'), findsOneWidget);
     expect(find.text('WhatsApp'), findsOneWidget);
     expect(find.text('Versi 1.0', skipOffstage: false), findsOneWidget);
-    expect(find.text('Sudah versi terbaru', skipOffstage: false), findsOneWidget);
+    expect(
+      find.text('Sudah versi terbaru', skipOffstage: false),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('versi baru memunculkan pop up beserta catatannya', (tester) async {
+  testWidgets('versi baru memunculkan pop up beserta catatannya', (
+    tester,
+  ) async {
     await pumpApp(
       tester,
       updates: fakeUpdates(version: '1.1', notes: ['Perbaikan pencarian']),
@@ -206,7 +232,9 @@ void main() {
     expect(find.text('Pembaruan tersedia'), findsNothing);
   });
 
-  testWidgets('pop up muncul lagi saat aplikasi dibuka kembali', (tester) async {
+  testWidgets('pop up muncul lagi saat aplikasi dibuka kembali', (
+    tester,
+  ) async {
     await pumpApp(tester, updates: fakeUpdates(version: '1.1'));
     await tester.tap(find.text('Nanti'));
     await tester.pumpAndSettle();
@@ -278,23 +306,31 @@ void main() {
     expect(downloads, 1);
   });
 
-  test('file unggahan menggantikan link dan dibersihkan saat dihapus', () async {
-    final repository = FakeRepository();
-    final store = HubStore(repository);
-    addTearDown(store.dispose);
-    await store.refresh();
+  test(
+    'file unggahan menggantikan link dan dibersihkan saat dihapus',
+    () async {
+      final repository = FakeRepository();
+      final store = HubStore(repository);
+      addTearDown(store.dispose);
+      await store.refresh();
 
-    const draft = ScriptDraft(title: 'Uji', description: '', category: ScriptCategory.cleo, downloadUrl: '');
-    await store.save(
-      draft,
-      file: const PickedFile(path: '/tmp/a', name: 'mod saya.cs', size: 10),
-    );
-    final url = store.scripts.first.downloadUrl;
-    expect(uploadedFile(url), (bucket: 'scripts', path: '1/mod_saya.cs'));
+      const draft = ScriptDraft(
+        title: 'Uji',
+        description: '',
+        category: ScriptCategory.cleo,
+        downloadUrl: '',
+      );
+      await store.save(
+        draft,
+        file: const PickedFile(path: '/tmp/a', name: 'mod saya.cs', size: 10),
+      );
+      final url = store.scripts.first.downloadUrl;
+      expect(uploadedFile(url), (bucket: 'scripts', path: '1/mod_saya.cs'));
 
-    await store.delete('baru');
-    expect(repository.removed, [url]);
-  });
+      await store.delete('baru');
+      expect(repository.removed, [url]);
+    },
+  );
 
   testWidgets('admin mengirim pengumuman yang muncul di inbox', (tester) async {
     final repository = await pumpApp(tester, account: _admin, tab: 1);
@@ -308,7 +344,9 @@ void main() {
     await tester.tap(find.text('Kirim'));
     await tester.pumpAndSettle();
     expect(
-      repository.announcements.single.expiresAt.difference(repository.announcements.single.createdAt).inDays,
+      repository.announcements.single.expiresAt
+          .difference(repository.announcements.single.createdAt)
+          .inDays,
       3,
     );
     await tester.pump(const Duration(seconds: 3));
@@ -320,7 +358,9 @@ void main() {
     expect(find.text('Server baru'), findsWidgets);
   });
 
-  testWidgets('perangkat yang diblokir melihat alasan dan bisa dipulihkan', (tester) async {
+  testWidgets('perangkat yang diblokir melihat alasan dan bisa dipulihkan', (
+    tester,
+  ) async {
     final repository = await pumpApp(tester, blocked: 'Menyebarkan ulang file');
     expect(find.text('Akses diblokir'), findsOneWidget);
     expect(find.text('Menyebarkan ulang file'), findsOneWidget);
@@ -359,6 +399,11 @@ void main() {
     expect(isNewerVersion('1.10', '1.9'), isTrue);
     expect(isNewerVersion('1.0', '1.0'), isFalse);
     expect(isNewerVersion('1.0.1', '1.0'), isTrue);
-    expect(UpdateInfo.tryParse('{"version":"9","notes":[],"url":"https://evil.example/a.apk"}'), isNull);
+    expect(
+      UpdateInfo.tryParse(
+        '{"version":"9","notes":[],"url":"https://evil.example/a.apk"}',
+      ),
+      isNull,
+    );
   });
 }

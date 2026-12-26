@@ -54,7 +54,11 @@ abstract class HubRepository {
   Future<void> removeFile(String url);
 
   /// Mencatat perangkat. Mengembalikan alasan jika diblokir, atau null.
-  Future<String?> checkIn({required String id, required String model, required String version});
+  Future<String?> checkIn({
+    required String id,
+    required String model,
+    required String version,
+  });
 
   // Khusus developer.
   Future<List<DeviceEntry>> fetchDevices();
@@ -74,7 +78,10 @@ class SupabaseHubRepository implements HubRepository {
 
   @override
   Future<List<Script>> fetchScripts() => _guard(() async {
-    final rows = await _client.from('scripts').select().order('created_at', ascending: false);
+    final rows = await _client
+        .from('scripts')
+        .select()
+        .order('created_at', ascending: false);
     return rows.map(Script.fromJson).toList();
   });
 
@@ -85,29 +92,34 @@ class SupabaseHubRepository implements HubRepository {
   });
 
   @override
-  Stream<bool> get signedIn => _client.auth.onAuthStateChange.map((event) => event.session != null);
+  Stream<bool> get signedIn =>
+      _client.auth.onAuthStateChange.map((event) => event.session != null);
 
   @override
   Future<bool> isSignedIn() async => _client.auth.currentSession != null;
 
   @override
   Future<void> signInWithGoogle() => _guard(
-        () => _client.auth.signInWithOAuth(
-          OAuthProvider.google,
-          redirectTo: 'com.darzanmods.samphub://login-callback',
-        ),
-      );
+    () => _client.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: 'com.darzanmods.samphub://login-callback',
+    ),
+  );
 
   Future<Account?> _myAccount() async {
     final rows = await _client.rpc<List<dynamic>>('my_account');
     if (rows.isEmpty) return null;
     final row = rows.first as Map<String, dynamic>;
-    return Account(row['username'] as String, Role.values.byName(row['role'] as String));
+    return Account(
+      row['username'] as String,
+      Role.values.byName(row['role'] as String),
+    );
   }
 
   @override
-  Stream<void> get signedOut =>
-      _client.auth.onAuthStateChange.where((state) => state.event == AuthChangeEvent.signedOut).map((_) {});
+  Stream<void> get signedOut => _client.auth.onAuthStateChange
+      .where((state) => state.event == AuthChangeEvent.signedOut)
+      .map((_) {});
 
   @override
   Future<void> signOut() => _guard(() => _client.auth.signOut());
@@ -115,12 +127,17 @@ class SupabaseHubRepository implements HubRepository {
   @override
   Future<List<AdminEntry>> fetchAdmins() => _guard(() async {
     final rows = await _client.rpc<List<dynamic>>('list_admins');
-    return [for (final row in rows) AdminEntry.fromJson(row as Map<String, dynamic>)];
+    return [
+      for (final row in rows) AdminEntry.fromJson(row as Map<String, dynamic>),
+    ];
   });
 
   @override
   Future<void> createAdmin(String email, String role) => _guard(() async {
-    await _client.rpc<void>('create_admin_by_email', params: {'p_email': email, 'p_role': role});
+    await _client.rpc<void>(
+      'create_admin_by_email',
+      params: {'p_email': email, 'p_role': role},
+    );
   });
 
   @override
@@ -140,7 +157,11 @@ class SupabaseHubRepository implements HubRepository {
   @override
   Future<void> deleteScript(String id) => _guard(() async {
     // RLS tidak melempar error saat menolak, jadi cek baris yang terhapus.
-    final rows = await _client.from('scripts').delete().eq('id', id).select('id');
+    final rows = await _client
+        .from('scripts')
+        .delete()
+        .eq('id', id)
+        .select('id');
     if (rows.isEmpty) throw const HubException('Script tidak bisa dihapus');
   });
 
@@ -161,56 +182,92 @@ class SupabaseHubRepository implements HubRepository {
     return _upload('previews', file, type);
   }
 
-  Future<String> _upload(String bucket, PickedFile file, String type) => _guard(() async {
-    final path = '${DateTime.now().microsecondsSinceEpoch}/${safeFileName(file.name)}';
-    await _client.storage
-        .from(bucket)
-        .upload(path, File(file.path), fileOptions: FileOptions(contentType: type));
-    return '$storagePrefix$bucket/$path';
-  });
+  Future<String> _upload(String bucket, PickedFile file, String type) => _guard(
+    () async {
+      final path =
+          '${DateTime.now().microsecondsSinceEpoch}/${safeFileName(file.name)}';
+      await _client.storage
+          .from(bucket)
+          .upload(
+            path,
+            File(file.path),
+            fileOptions: FileOptions(contentType: type),
+          );
+      return '$storagePrefix$bucket/$path';
+    },
+  );
 
   @override
   Future<void> removeFile(String url) => _guard(() async {
     final file = uploadedFile(url);
     if (file == null) return;
     final column = file.bucket == 'scripts' ? 'download_url' : 'image_url';
-    final used = await _client.from('scripts').select('id').eq(column, url).limit(1);
-    if (used.isEmpty) await _client.storage.from(file.bucket).remove([file.path]);
+    final used = await _client
+        .from('scripts')
+        .select('id')
+        .eq(column, url)
+        .limit(1);
+    if (used.isEmpty)
+      await _client.storage.from(file.bucket).remove([file.path]);
   });
 
   @override
-  Future<String?> checkIn({required String id, required String model, required String version}) => _guard(
-    () => _client.rpc<String?>('check_in', params: {'p_device': id, 'p_model': model, 'p_version': version}),
+  Future<String?> checkIn({
+    required String id,
+    required String model,
+    required String version,
+  }) => _guard(
+    () => _client.rpc<String?>(
+      'check_in',
+      params: {'p_device': id, 'p_model': model, 'p_version': version},
+    ),
   );
 
   @override
   Future<List<DeviceEntry>> fetchDevices() => _guard(() async {
     final rows = await _client.rpc<List<dynamic>>('list_devices');
-    return [for (final row in rows) DeviceEntry.fromJson(row as Map<String, dynamic>)];
+    return [
+      for (final row in rows) DeviceEntry.fromJson(row as Map<String, dynamic>),
+    ];
   });
 
   @override
   Future<void> setDeviceBlock(String id, String? reason) => _guard(() async {
-    await _client.rpc<void>('set_device_block', params: {'p_id': id, 'p_reason': reason});
-  });
-
-  @override
-  Future<List<Announcement>> fetchAnnouncements() => _guard(() async {
-    final rows = await _client.from('announcements').select().order('created_at', ascending: false);
-    return rows.map(Announcement.fromJson).toList();
-  });
-
-  @override
-  Future<void> postAnnouncement(String title, String description, int hours) => _guard(() async {
     await _client.rpc<void>(
-      'post_announcement',
-      params: {'p_title': title, 'p_description': description, 'p_hours': hours},
+      'set_device_block',
+      params: {'p_id': id, 'p_reason': reason},
     );
   });
 
   @override
+  Future<List<Announcement>> fetchAnnouncements() => _guard(() async {
+    final rows = await _client
+        .from('announcements')
+        .select()
+        .order('created_at', ascending: false);
+    return rows.map(Announcement.fromJson).toList();
+  });
+
+  @override
+  Future<void> postAnnouncement(String title, String description, int hours) =>
+      _guard(() async {
+        await _client.rpc<void>(
+          'post_announcement',
+          params: {
+            'p_title': title,
+            'p_description': description,
+            'p_hours': hours,
+          },
+        );
+      });
+
+  @override
   Future<void> deleteAnnouncement(String id) => _guard(() async {
-    final rows = await _client.from('announcements').delete().eq('id', id).select('id');
+    final rows = await _client
+        .from('announcements')
+        .delete()
+        .eq('id', id)
+        .select('id');
     if (rows.isEmpty) throw const HubException('Pengumuman tidak bisa dihapus');
   });
 
@@ -222,7 +279,8 @@ class SupabaseHubRepository implements HubRepository {
     } on AuthException catch (e) {
       throw HubException(switch (e.code) {
         'invalid_credentials' => 'Username atau password salah',
-        'over_request_rate_limit' => 'Terlalu banyak percobaan, coba lagi nanti',
+        'over_request_rate_limit' =>
+          'Terlalu banyak percobaan, coba lagi nanti',
         _ => 'Autentikasi gagal, periksa koneksi',
       });
     } on PostgrestException catch (e) {
