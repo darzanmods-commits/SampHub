@@ -121,6 +121,8 @@ void main() {
 
   testWidgets('login Google membuka dashboard untuk admin', (tester) async {
     final repository = await pumpApp(tester, account: _admin);
+    await tester.tap(find.text('Admin'));
+    await tester.pumpAndSettle();
     expect(find.text('Dashboard'), findsOneWidget);
     expect(repository.account!.username, 'admin');
   });
